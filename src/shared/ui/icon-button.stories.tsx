@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Matches design/Icon button.png. */
+/** Matches the Icon button design. */
 export const AllStates: Story = {
   render: () => (
     <div className="flex items-center gap-8">

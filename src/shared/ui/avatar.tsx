@@ -31,7 +31,7 @@ const avatarVariants = cva(
 
 export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> &
   VariantProps<typeof avatarVariants> & {
-    /** Full display name; the avatar shows its initials. Never a photo (AGENTS.md). */
+    /** Full display name; the avatar shows its initials. Never a photo. */
     name: string;
   };
 

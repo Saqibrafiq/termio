@@ -12,7 +12,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'retain-on-failure',
-    // Stable tests: animations follow prefers-reduced-motion (PLAN.md §7.1).
+    // Stable tests: animations follow prefers-reduced-motion.
     contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [

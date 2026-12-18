@@ -2,8 +2,8 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 /**
- * Placeholder shape for loading states. Shimmers only when the user allows motion
- * (PLAN.md §7). Give it the exact size of the content it stands in for (no layout shift).
+ * Placeholder shape for loading states. Shimmers only when the user allows motion.
+ * Give it the exact size of the content it stands in for (no layout shift).
  */
 export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
   return (

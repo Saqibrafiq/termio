@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest. The plan lives in [docs/PLAN.md](docs/PLAN.md); the conventions are below.
+Thanks for your interest. The conventions are below; lasting decisions are recorded in [docs/adr](docs/adr).
 
 ## Setup
 

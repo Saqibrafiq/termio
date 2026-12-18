@@ -1,4 +1,4 @@
-# Git hooks (PLAN.md §9 Phase 1). Installed by `pnpm install` via the "prepare" script.
+# Git hooks. Installed by `pnpm install` via the "prepare" script.
 pre-commit:
   parallel: true
   commands:
@@ -12,8 +12,6 @@ pre-commit:
       glob: '*.{js,jsx,ts,tsx,json,css,md,yml,yaml}'
       exclude:
         - 'design/**'
-        - 'docs/PLAN.md'
-        - 'docs/RUNBOOK.md'
         - 'pnpm-lock.yaml'
       run: pnpm exec prettier --check {staged_files}
 

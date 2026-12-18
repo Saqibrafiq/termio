@@ -13,7 +13,7 @@ body:
     id: proposal
     attributes:
       label: Proposal
-      description: What should happen instead? Link the PLAN.md section if there is one.
+      description: What should happen instead?
     validations:
       required: true
   - type: textarea

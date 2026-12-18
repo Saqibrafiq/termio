@@ -19,7 +19,7 @@ export const Playground: Story = {};
 
 const VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const;
 
-/** Matches design/Button.png: every variant in default, disabled, loading and each size. Hover and press with the mouse. */
+/** Matches the Button design: every variant in default, disabled, loading and each size. Hover and press with the mouse. */
 export const AllStates: Story = {
   render: () => (
     <div className="grid grid-cols-[auto_repeat(6,max-content)] items-center gap-x-8 gap-y-6 text-sm">

@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Matches design/Badge.png, plus the uses seen in the screens. */
+/** Matches the Badge design, plus the uses seen in the screens. */
 export const AllTones: Story = {
   render: () => (
     <div className="grid gap-4">

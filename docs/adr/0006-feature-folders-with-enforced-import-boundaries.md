@@ -9,7 +9,7 @@ The app has several domains (doctors, availability, booking, appointments, sched
 
 ## Decision
 
-Organise code as `src/app` (routes, thin) → `src/features/<name>` → `src/shared/<area>`, with dependencies pointing inward only (PLAN.md §2):
+Organise code as `src/app` (routes, thin) → `src/features/<name>` → `src/shared/<area>`, with dependencies pointing inward only:
 
 - `app/` may import `shared/` and only a feature's public files: `index.ts` (client-safe) and `server.ts` (server-only).
 - A feature may import `shared/` and its own files. Features never import each other; they are composed in `app/`, or the common part moves to `shared/`.

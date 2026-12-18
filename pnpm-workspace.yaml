@@ -1,4 +1,4 @@
-# Supply-chain safety (PLAN.md §8 Security)
+# Supply-chain safety
 # Only install package versions that have been public for at least 24 hours.
 minimumReleaseAge: 1440
 

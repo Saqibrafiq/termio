@@ -21,7 +21,7 @@ export const Default: Story = {
   ),
 };
 
-/** Matches design/Skeleton.png and design/Doctor card · Loading.png. */
+/** Matches the Skeleton design and the Doctor card · Loading design. */
 export const Loading: Story = {
   render: () => (
     <Card className="grid max-w-sm gap-4" aria-busy="true" aria-label="Loading doctor">

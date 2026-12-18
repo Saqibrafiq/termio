@@ -1,4 +1,4 @@
-// ESLint runs only the rules Oxlint does not have (PLAN.md §1):
+// ESLint runs only the rules Oxlint does not have:
 // import boundaries (ADR 0006) and the React Compiler / hooks rules.
 import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
