@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Matches design/Avatar.png: 32, 48 and 72 px; the large one uses the display serif. */
+/** Matches the Avatar design: 32, 48 and 72 px; the large one uses the display serif. */
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-12">

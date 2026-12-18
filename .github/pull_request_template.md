@@ -21,7 +21,7 @@ Closes #
 - [ ] Tests cover the new logic (unit / integration / e2e, see CONTRIBUTING.md)
 - [ ] Accessibility: keyboard, focus, labels, axe clean
 - [ ] Loading, empty and error states exist for new async UI
-- [ ] Docs updated (`docs/progress.md`, README if needed)
+- [ ] Docs updated (README, ADR or CHANGELOG if needed)
 - [ ] ADR added for lasting architectural decisions
 - [ ] `CHANGELOG.md` updated under `## [Unreleased]`
 - [ ] New dependencies listed below with the reason

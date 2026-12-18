@@ -51,7 +51,7 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
-  // While loading the button keeps its colour (design/Button.png) and stays focusable,
+  // While loading the button keeps its colour (the Button design) and stays focusable,
   // but is announced as disabled and ignores clicks.
   return (
     <button

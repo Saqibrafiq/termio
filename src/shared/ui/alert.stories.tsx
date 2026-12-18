@@ -15,7 +15,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Matches design/Alert.png. */
+/** Matches the Alert design. */
 export const AllTones: Story = {
   render: () => (
     <div className="grid max-w-lg gap-4">

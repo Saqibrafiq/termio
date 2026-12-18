@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-/** Surface for grouped content: radius-lg, 1px border, soft shadow (PLAN.md §7). */
+/** Surface for grouped content: radius-lg, 1px border, soft shadow. */
 export function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div

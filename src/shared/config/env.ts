@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Environment variables, validated once at startup (PLAN.md §2).
+ * Environment variables, validated once at startup.
  * Only `NEXT_PUBLIC_*` values may reach the client. Variables for later phases
  * (database, auth, email, cron) are added to this schema when their phase starts.
  */

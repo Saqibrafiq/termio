@@ -5,13 +5,13 @@
 
 ## Context
 
-Termio has a specific visual identity (evergreen brand, amber accent, serif headings, soft surfaces) and must meet WCAG 2.2 AA in light and dark themes. It must not look like a default component-library demo (PLAN.md §7). Interactive widgets (dialogs, sheets, selects, tabs, checkboxes, switches) need correct keyboard and screen-reader behaviour, which is hard to get right by hand.
+Termio has a specific visual identity (evergreen brand, amber accent, serif headings, soft surfaces) and must meet WCAG 2.2 AA in light and dark themes. It must not look like a default component-library demo. Interactive widgets (dialogs, sheets, selects, tabs, checkboxes, switches) need correct keyboard and screen-reader behaviour, which is hard to get right by hand.
 
 ## Decision
 
 - **Tokens:** colours are CSS variables on `:root` and `.dark` in `src/app/globals.css`, exposed to Tailwind through `@theme inline` (`bg-surface`, `text-brand-700`, …). Values were read from the design screenshots and approved by the owner. Type scale, radii, shadows and motion durations are static `@theme` tokens. Components use tokens only: no raw colours.
 - **Contrast is tested:** `src/shared/ui/tokens.test.ts` parses `globals.css` and checks every text pair (4.5:1) and UI pair (3:1) in both themes, so a token change that breaks contrast fails CI.
-- **Components:** our own components in `src/shared/ui`, written in the shadcn style (copy-in code, `cva` variants, `cn()` with `tailwind-merge`) and built on **Base UI** (`@base-ui/react`) for interactive widgets. Each component matches its screenshot in `design/` and has a Storybook story with every state, in light and dark.
+- **Components:** our own components in `src/shared/ui`, written in the shadcn style (copy-in code, `cva` variants, `cn()` with `tailwind-merge`) and built on **Base UI** (`@base-ui/react`) for interactive widgets. Each component matches the Figma design and has a Storybook story with every state, in light and dark.
 - **Fonts:** Instrument Serif (display) and Manrope (body) through `next/font`, self-hosted with no layout shift.
 - **Dark theme:** a `.dark` class on `<html>` (Tailwind `@custom-variant dark`), so users can override the system setting.
 

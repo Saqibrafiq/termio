@@ -7,5 +7,3 @@ storybook-static/
 pnpm-lock.yaml
 next-env.d.ts
 design/
-docs/PLAN.md
-docs/RUNBOOK.md

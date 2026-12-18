@@ -7,7 +7,7 @@
 
 The 2021 version (tag `v1-2021`) is a Create React App 4 project with React 17, Material UI 4, Redux and moment. `docs/baseline-2021.md` records its state: `npm ci` fails on a stale lockfile, the build needs a legacy OpenSSL flag, 288 known vulnerability advisories, no tests, 8 known bugs, and a doctors API that no longer exists. Appointments live only in browser memory, so there is no server, database or authentication to keep.
 
-The goal is a product with real availability, conflict-free booking, two roles and full test coverage (PLAN.md §0).
+The goal is a product with real availability, conflict-free booking, two roles and full test coverage.
 
 ## Decision
 
