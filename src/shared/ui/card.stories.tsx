@@ -24,7 +24,8 @@ export const Default: Story = {
 /** Matches the Skeleton design and the Doctor card · Loading design. */
 export const Loading: Story = {
   render: () => (
-    <Card className="grid max-w-sm gap-4" aria-busy="true" aria-label="Loading doctor">
+    <Card className="grid max-w-sm gap-4" aria-busy="true">
+      <span className="sr-only">Loading doctor</span>
       <div className="flex items-center gap-3">
         <Skeleton className="size-12 rounded-full" />
         <div className="grid flex-1 gap-2">
