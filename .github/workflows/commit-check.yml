@@ -1,0 +1,66 @@
+name: commit-check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: commit-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commit-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: PR title is a Conventional Commit
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+
+      - name: PR body has no AI attribution
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$PR_BODY" | node scripts/check-commit-message.js
+
+      - name: Every commit message is valid and has no AI attribution
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+          for sha in $(git rev-list "$BASE_SHA..$HEAD_SHA"); do
+            git log -1 --format=%B "$sha" | node scripts/check-commit-message.js
+          done
+
+      - name: Commits are authored by the repository owner
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ALLOWED_EMAILS: ${{ vars.ALLOWED_AUTHOR_EMAILS }}
+        run: |
+          if [ -z "$ALLOWED_EMAILS" ]; then
+            echo "::warning::Set the repository variable ALLOWED_AUTHOR_EMAILS (comma-separated) to enforce authorship."
+            exit 0
+          fi
+          status=0
+          for email in $(git log --format=%ae "$BASE_SHA..$HEAD_SHA" | sort -u); do
+            if ! printf '%s' ",$ALLOWED_EMAILS," | grep -qi ",$email,"; then
+              echo "::error::Commit author $email is not in ALLOWED_AUTHOR_EMAILS"
+              status=1
+            fi
+          done
+          exit $status
