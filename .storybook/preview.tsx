@@ -3,6 +3,9 @@ import type { Preview } from '@storybook/nextjs-vite';
 import { fontVariables } from '../src/shared/ui/fonts';
 import '../src/app/globals.css';
 
+// Same as the app's root layout: fonts on <html>, so portalled dialogs, sheets and toasts get them too.
+document.documentElement.classList.add(...fontVariables.split(' '), 'antialiased');
+
 const preview: Preview = {
   parameters: {
     layout: 'padded',
@@ -17,7 +20,7 @@ const preview: Preview = {
       parentSelector: 'html',
     }),
     (Story) => (
-      <div className={`${fontVariables} bg-surface p-6 font-sans text-fg`}>
+      <div className="bg-surface p-6 font-sans text-fg">
         <Story />
       </div>
     ),

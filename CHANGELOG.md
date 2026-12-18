@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Instrument Serif and Manrope fonts.
 - Design-system components: Button, Icon button, Badge, Avatar, Alert, Card and Skeleton, with Storybook stories for every state.
 - Form components: Input, Select, Textarea with character counter, Checkbox, Switch, Segmented control and Tabs.
+- Dialog, Sheet (side sheet on larger screens, swipeable bottom sheet on phones) and Toast components.
 
 ### Changed
 
