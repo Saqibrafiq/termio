@@ -1,3 +1,206 @@
 @import 'tailwindcss';
 
-/* Design tokens (PLAN.md §7) are added in the design-system PR. */
+/*
+ * Design tokens (PLAN.md §7, values read from design/ and approved in docs/progress.md).
+ * Colours are CSS variables so the `.dark` class can swap them; Tailwind utilities
+ * (bg-surface, text-brand-700, …) point at the variables through `@theme inline`.
+ * Contrast pairs are checked in src/shared/ui/tokens.test.ts.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --surface: oklch(0.985 0.004 165);
+  --surface-raised: oklch(1 0 0);
+  --surface-2: oklch(0.965 0.006 165);
+  --border: oklch(0.9 0.008 165);
+  --fg: oklch(0.22 0.02 165);
+  --muted-fg: oklch(0.5 0.015 165);
+
+  --brand-50: oklch(0.97 0.02 165);
+  --brand-100: oklch(0.93 0.04 165);
+  --brand-500: oklch(0.58 0.1 165);
+  --brand-600: oklch(0.5 0.1 165);
+  --brand-700: oklch(0.43 0.09 165);
+  --brand-800: oklch(0.408 0.085 165);
+  --on-brand: oklch(1 0 0);
+
+  --accent-50: oklch(0.972 0.023 76);
+  --accent-400: oklch(0.8 0.14 70);
+  --accent-600: oklch(0.62 0.15 55);
+  --accent-700: oklch(0.481 0.112 56);
+  --on-accent: oklch(0.22 0.02 165);
+
+  --danger-50: oklch(0.954 0.019 17);
+  --danger: oklch(0.58 0.19 25);
+  --danger-600: oklch(0.536 0.175 25);
+  --danger-700: oklch(0.502 0.162 25);
+  --on-danger: oklch(1 0 0);
+
+  --success: oklch(0.6 0.13 150);
+  --warning: oklch(0.75 0.15 75);
+
+  --hero-from: oklch(0.43 0.09 165);
+  --hero-to: oklch(0.33 0.07 165);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --surface: oklch(0.191 0.013 160);
+  --surface-raised: oklch(0.23 0.014 163);
+  --surface-2: oklch(0.265 0.017 163);
+  --border: oklch(0.319 0.014 167);
+  --fg: oklch(0.951 0.01 165);
+  --muted-fg: oklch(0.74 0.015 165);
+
+  --brand-50: oklch(0.295 0.04 166);
+  --brand-100: oklch(0.345 0.046 167);
+  --brand-500: oklch(0.65 0.11 165);
+  --brand-600: oklch(0.719 0.11 165);
+  --brand-700: oklch(0.82 0.09 165);
+  --brand-800: oklch(0.77 0.1 165);
+  --on-brand: oklch(0.191 0.013 160);
+
+  --accent-50: oklch(0.298 0.042 74);
+  --accent-400: oklch(0.8 0.14 70);
+  --accent-600: oklch(0.75 0.15 62);
+  --accent-700: oklch(0.86 0.1 75);
+  --on-accent: oklch(0.191 0.013 160);
+
+  --danger-50: oklch(0.3 0.06 25);
+  --danger: oklch(0.68 0.17 25);
+  --danger-600: oklch(0.64 0.17 25);
+  --danger-700: oklch(0.8 0.11 25);
+  --on-danger: oklch(0.191 0.013 160);
+
+  --success: oklch(0.72 0.13 150);
+  --warning: oklch(0.8 0.14 75);
+
+  --hero-from: oklch(0.3 0.05 165);
+  --hero-to: oklch(0.22 0.03 165);
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted-fg: var(--muted-fg);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-on-brand: var(--on-brand);
+
+  --color-accent-50: var(--accent-50);
+  --color-accent-400: var(--accent-400);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+  --color-on-accent: var(--on-accent);
+
+  --color-danger-50: var(--danger-50);
+  --color-danger: var(--danger);
+  --color-danger-600: var(--danger-600);
+  --color-danger-700: var(--danger-700);
+  --color-on-danger: var(--on-danger);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Type scale 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 (PLAN.md §7) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: initial;
+  --text-6xl: initial;
+  --text-7xl: initial;
+  --text-8xl: initial;
+  --text-9xl: initial;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-full: 9999px;
+
+  --shadow-soft: 0 1px 2px oklch(0.2 0.02 165 / 0.06), 0 4px 16px oklch(0.2 0.02 165 / 0.06);
+  --shadow-raised: 0 2px 4px oklch(0.2 0.02 165 / 0.08), 0 12px 32px oklch(0.2 0.02 165 / 0.1);
+
+  /* Motion tokens (PLAN.md §7.1), mirrored in shared/ui/motion/tokens.ts */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-celebrate: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-shimmer: shimmer 1.6s var(--ease-in-out) infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
