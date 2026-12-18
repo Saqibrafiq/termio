@@ -104,3 +104,24 @@ Decisions:
 - **Vitest 5.1** (latest stable) instead of the plan's Vitest 4.
 - **Storybook moves to PR 2**, together with the first real components, so its smoke test covers something real.
 - `commit-check` enforces author emails only when the repository variable `ALLOWED_AUTHOR_EMAILS` is set (owner to add in GitHub → Settings → Variables).
+
+### Step 2, PR 2a: tokens, fonts, Storybook, display components (branch `feat/design-system`)
+
+Done:
+
+- Tokens in `src/app/globals.css` (light + `.dark`), exposed through `@theme inline`; type scale 12–48, radii, shadows, motion durations.
+- `src/shared/ui/tokens.test.ts`: 42 contrast checks (18 text pairs at 4.5:1, 3 UI pairs at 3:1, both themes), all passing.
+- Fonts via `next/font` (`src/shared/ui/fonts.ts`), `cn()` with tailwind-merge aware of our tokens.
+- Components: Button, IconButton, Badge, Avatar (+ `getInitials` unit tests), Alert, Card, Skeleton, each with stories.
+- Storybook 11 (`@storybook/nextjs-vite`, a11y and themes addons, `@tailwindcss/vite`), CI job `storybook`.
+- ADR 0008.
+
+Design comparison (Storybook screenshots at 1x vs `design/*.png`): sizes measured from the screenshots (button 32/40/48, chip 40/32, badge 24, avatar 32/48/72, icon button 36, radius md ≈ 14 px). Fixed after comparing: loading buttons keep full colour (were faded), alert borders full colour and 16 px title, avatar initials larger.
+
+Decisions:
+
+- **Design files and agent files are local-only** (owner request): `design/`, `AGENTS.md`, `CLAUDE.md` are untracked and ignored; they remain in the history of `main` (commits up to PR 1). Public conventions moved to `CONTRIBUTING.md`.
+- **PR 2 split** into 2a (this) and 2b (form controls and overlays) to stay near the 400-line guideline.
+- Loading buttons use `aria-disabled` + `aria-busy` instead of `disabled`, so they keep their colour and focus.
+- Next.js `agentRules` / `agentUpgrade` turned off: `next dev` was appending its own blocks to AGENTS.md.
+- Base UI is 1.9.0: 1.10.0 was younger than the 24-hour `minimumReleaseAge`.
