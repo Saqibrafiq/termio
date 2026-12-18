@@ -1,0 +1,17 @@
+import { describe, expect, it } from 'vitest';
+import { parseEnvironment } from './env';
+
+describe('parseEnvironment', () => {
+  it('fills in defaults when optional variables are missing', () => {
+    expect(parseEnvironment({})).toEqual({
+      NODE_ENV: 'development',
+      NEXT_PUBLIC_SITE_URL: 'http://localhost:3000',
+    });
+  });
+
+  it('rejects a site url that is not a url', () => {
+    expect(() => parseEnvironment({ NEXT_PUBLIC_SITE_URL: 'not a url' })).toThrow(
+      /NEXT_PUBLIC_SITE_URL/,
+    );
+  });
+});
