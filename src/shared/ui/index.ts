@@ -4,6 +4,18 @@ export { Badge, type BadgeProps } from './badge';
 export { Button, buttonVariants, type ButtonProps } from './button';
 export { Card, CardDescription, CardTitle } from './card';
 export { Checkbox, type CheckboxProps } from './checkbox';
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogIcon,
+  DialogTitle,
+  DialogTrigger,
+  type DialogContentProps,
+} from './dialog';
 export { IconButton, type IconButtonProps } from './icon-button';
 export { Input, type InputProps } from './input';
 export {
@@ -12,7 +24,17 @@ export {
   type SegmentedControlProps,
 } from './segmented-control';
 export { Select, type SelectProps } from './select';
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooterActions,
+  SheetTrigger,
+  type SheetContentProps,
+  type SheetProps,
+} from './sheet';
 export { Skeleton } from './skeleton';
 export { Switch, type SwitchProps } from './switch';
 export { Tab, Tabs, TabsList, TabsPanel, type TabProps } from './tabs';
 export { TextareaField, type TextareaFieldProps } from './textarea-field';
+export { Toaster, toast } from './toaster';
