@@ -1,11 +1,16 @@
+import { Badge } from '@/shared/ui';
+
 export default function LandingPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 px-6 py-24">
-      <h1 className="text-4xl font-semibold tracking-tight text-balance">
-        Book a doctor in under a minute.
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-6 py-24">
+      <Badge tone="warning" className="self-start">
+        Rebuild in progress
+      </Badge>
+      <h1 className="text-4xl text-fg">
+        Book a doctor in <em className="text-accent-600">under a minute.</em>
       </h1>
-      <p className="text-lg">
-        Termio is being rebuilt. Real availability, no phone queues, no double-booking.
+      <p className="text-lg text-muted-fg">
+        Real availability. No phone queues. No double-booking.
       </p>
     </main>
   );

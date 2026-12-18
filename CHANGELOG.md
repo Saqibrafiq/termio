@@ -11,6 +11,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - CI on every pull request: type check, lint, unit tests, build, end-to-end tests with accessibility checks, commit checks, CodeQL and dependency review.
 - Contributor docs, security policy, issue and pull request templates, and architecture decision records 0001, 0002 and 0006.
 
+- Design tokens for light and dark themes (colours, type scale, radii, shadows, motion durations) with an automated contrast test.
+- Instrument Serif and Manrope fonts.
+- Design-system components: Button, Icon button, Badge, Avatar, Alert, Card and Skeleton, with Storybook stories for every state.
+
+### Changed
+
+- The design screenshots and agent instruction files are no longer published; conventions moved to CONTRIBUTING.md.
+
 ### Removed
 
 - The 2021 Create React App version. It remains available at tag `v1-2021`.

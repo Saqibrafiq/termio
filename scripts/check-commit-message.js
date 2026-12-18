@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Rejects AI attribution in commit messages and PR bodies (AGENTS.md "Authorship").
+// Rejects AI attribution in commit messages and PR bodies (CONTRIBUTING.md "Authorship").
 // Usage: node scripts/check-commit-message.js <file>   (or pipe text on stdin)
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -32,7 +32,7 @@ if (isDirectRun) {
   const matches = findAttribution(message);
   if (matches.length > 0) {
     console.error(
-      '✖ AI attribution is not allowed in commit messages or PR bodies (see AGENTS.md):',
+      '✖ AI attribution is not allowed in commit messages or PR bodies (see CONTRIBUTING.md):',
     );
     for (const match of matches) console.error(`    ${match.trim()}`);
     process.exit(1);
