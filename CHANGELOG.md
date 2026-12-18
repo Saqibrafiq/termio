@@ -10,10 +10,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Lint (Oxlint and import-boundary rules), Prettier, git hooks that check commit messages, and unit and end-to-end test setup.
 - CI on every pull request: type check, lint, unit tests, build, end-to-end tests with accessibility checks, commit checks, CodeQL and dependency review.
 - Contributor docs, security policy, issue and pull request templates, and architecture decision records 0001, 0002 and 0006.
-
 - Design tokens for light and dark themes (colours, type scale, radii, shadows, motion durations) with an automated contrast test.
 - Instrument Serif and Manrope fonts.
 - Design-system components: Button, Icon button, Badge, Avatar, Alert, Card and Skeleton, with Storybook stories for every state.
+- Form components: Input, Select, Textarea with character counter, Checkbox, Switch, Segmented control and Tabs.
 
 ### Changed
 
