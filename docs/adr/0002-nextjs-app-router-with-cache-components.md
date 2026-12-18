@@ -30,4 +30,4 @@ The plan asks for TypeScript 7 if stable. TypeScript 7.1.2 is stable, but it is 
 
 - One repository and one Vercel deployment for UI, actions, cron routes and email rendering.
 - The team must follow the caching rules carefully: dynamic data (availability, sessions) must stay outside cached scopes.
-- Next.js 16 APIs (`proxy.ts`, `updateTag`, `refresh`) are new; docs are checked before use (AGENTS.md).
+- Next.js 16 APIs (`proxy.ts`, `updateTag`, `refresh`) are new; docs are checked before use.

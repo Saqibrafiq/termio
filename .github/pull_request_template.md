@@ -18,7 +18,7 @@ Closes #
 
 ## Checklist
 
-- [ ] Tests cover the new logic (unit / integration / e2e as AGENTS.md describes)
+- [ ] Tests cover the new logic (unit / integration / e2e, see CONTRIBUTING.md)
 - [ ] Accessibility: keyboard, focus, labels, axe clean
 - [ ] Loading, empty and error states exist for new async UI
 - [ ] Docs updated (`docs/progress.md`, README if needed)

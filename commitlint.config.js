@@ -1,4 +1,4 @@
-/** Conventional Commits, lowercase subject, no period, ≤ 72 characters (AGENTS.md). */
+/** Conventional Commits, lowercase subject, no period, ≤ 72 characters (CONTRIBUTING.md). */
 export default {
   extends: ['@commitlint/config-conventional'],
   rules: {
