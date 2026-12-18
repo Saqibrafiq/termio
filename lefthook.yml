@@ -1,0 +1,25 @@
+# Git hooks (PLAN.md §9 Phase 1). Installed by `pnpm install` via the "prepare" script.
+pre-commit:
+  parallel: true
+  commands:
+    oxlint:
+      glob: '*.{js,jsx,ts,tsx}'
+      run: pnpm exec oxlint --deny-warnings {staged_files}
+    eslint:
+      glob: 'src/**/*.{ts,tsx}'
+      run: pnpm exec eslint --max-warnings=0 {staged_files}
+    prettier:
+      glob: '*.{js,jsx,ts,tsx,json,css,md,yml,yaml}'
+      exclude:
+        - 'design/**'
+        - 'docs/PLAN.md'
+        - 'docs/RUNBOOK.md'
+        - 'pnpm-lock.yaml'
+      run: pnpm exec prettier --check {staged_files}
+
+commit-msg:
+  commands:
+    no-ai-attribution:
+      run: node scripts/check-commit-message.js {1}
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
