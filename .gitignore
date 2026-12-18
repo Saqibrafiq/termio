@@ -39,3 +39,8 @@ yarn-error.log*
 
 # local agent settings
 .claude/settings.local.json
+
+# local-only working files (design exports and agent instructions stay off GitHub)
+/design/
+/AGENTS.md
+/CLAUDE.md

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest. The conventions live in [AGENTS.md](AGENTS.md) and the plan in [docs/PLAN.md](docs/PLAN.md).
+Thanks for your interest. The plan lives in [docs/PLAN.md](docs/PLAN.md); the conventions are below.
 
 ## Setup
 
@@ -31,3 +31,11 @@ CI runs the same checks on every pull request.
 - The `commit-msg` hook checks the format and rejects AI attribution lines.
 - Keep pull requests small (under about 400 changed lines), fill in the template, and add a `CHANGELOG.md` entry under `## [Unreleased]`.
 - Pull requests are squash-merged after CI is green.
+
+## Conventions
+
+- **Architecture:** `src/app` (routes) → `src/features/<name>` → `src/shared/<area>`. Features never import each other, and code outside a feature imports only its `index.ts` or `server.ts`. Lint enforces this ([ADR 0006](docs/adr/0006-feature-folders-with-enforced-import-boundaries.md)).
+- **UI:** use `shared/ui` components and design tokens only: no raw colours, spacing on the 4px grid, WCAG 2.2 AA, and loading, empty and error states for async UI.
+- **Naming:** kebab-case files, PascalCase components, verb-first functions, Server Actions end in `Action`, booleans start with `is`/`has`/`can`/`should`.
+- **Tests:** new logic gets unit tests, new actions get integration tests, new user flows get a Playwright test with an axe check. Tests are deterministic (fixed seed, injected `now`).
+- **Authorship:** commits are authored by the repository owner. No AI attribution in commits, PR titles or bodies, code or docs; the `commit-msg` hook and CI reject it.
