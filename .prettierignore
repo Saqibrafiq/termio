@@ -1,0 +1,11 @@
+.next/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+storybook-static/
+pnpm-lock.yaml
+next-env.d.ts
+design/
+docs/PLAN.md
+docs/RUNBOOK.md
