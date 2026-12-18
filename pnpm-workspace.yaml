@@ -1,0 +1,9 @@
+# Supply-chain safety (PLAN.md §8 Security)
+# Only install package versions that have been public for at least 24 hours.
+minimumReleaseAge: 1440
+
+# Lifecycle scripts are blocked except for these packages.
+onlyBuiltDependencies:
+  - lefthook
+  - sharp
+  - unrs-resolver

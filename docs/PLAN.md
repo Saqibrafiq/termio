@@ -176,6 +176,11 @@ doctors
   slot_minutes int default 20
   timezone text default 'Europe/Berlin'
   avatar_seed text             -- generated avatar, never a real photo
+  practice_name text           -- "Praxis Hoffmann" (from the design)
+  practice_phone text          -- fictional; shown when changes are locked (< 24h)
+  access_note text null        -- "2nd floor, lift available · 4 min walk from Erlangen Hbf"
+  focus_tags text[]            -- ['Check-ups','Vaccinations',...]
+  accepting_new_patients boolean default true
   created_at timestamptz
 
 availability_rules
@@ -234,8 +239,8 @@ ALTER TABLE appointments
 - Max 3 upcoming appointments per patient (prevents demo spam).
 
 ### Seed (`pnpm db:seed`)
-- 10 specialties (General practice, Dentistry, Dermatology, Ophthalmology, Paediatrics, Gynaecology, Orthopaedics, Cardiology, ENT, Psychotherapy).
-- ~40 fictional doctors across Erlangen, Nuremberg, Fürth, Munich; mixed languages (de, en, tr, ar, ru, pl, uk); varied weekly hours, some with lunch breaks, some with half days, a few with time off next week.
+- 11 specialties (General practice, Dentistry, Dermatology, Ophthalmology, Paediatrics, Gynaecology, Orthopaedics, Cardiology, ENT, Psychotherapy, Neurology). Neurology added to match the design.
+- 36 fictional doctors across Erlangen, Nuremberg and Munich (matches the design); mixed languages (de, en, tr, ar, ru, pl, uk); varied weekly hours, some with lunch breaks, some with half days, a few with time off next week.
 - Deterministic (seeded random) so screenshots and tests are stable.
 - 1 demo doctor account ("Dr. Lena Hoffmann", GP, Erlangen) with a pre-filled week of appointments from fictional patients.
 
@@ -326,6 +331,7 @@ Also: `nextAvailableSlot(doctorId)` for search cards — compute server-side for
 - **Week**: 7-column grid (agenda list on mobile). Click an appointment → side sheet with details and "Cancel with reason" (patient gets an email).
 - **Availability** (`/doctor/availability`): weekly rules editor (add/remove time ranges per weekday, validation: no overlaps, end after start), slot length select, time off (date range picker + reason). Saving shows a preview: "This removes 6 future free slots. 2 booked appointments fall inside this time off — they will not be cancelled automatically." (list them with a link).
 - ✅ Adding time off immediately removes those slots from the public profile (cache tag invalidated).
+- The "Patients" item in the design's sidebar is out of scope for v2: leave it out of the navigation.
 
 ### 6.7 Notifications
 - React Email templates: confirmation, rescheduled, cancelled (by patient / by doctor), reminder (24h before).
@@ -334,6 +340,7 @@ Also: `nextAvailableSlot(doctorId)` for search cards — compute server-side for
 
 ### 6.8 Landing page — `/`
 - Hero: one sentence ("Book a doctor in under a minute. No phone queues, no double-booking."), two buttons: **Try as patient** / **Try as doctor**.
+- Copy must describe the real mechanism: "a Postgres exclusion constraint" (the design's "unique slot constraint … one transaction" wording is replaced).
 - Below: 3-step "How it works", a real screenshot/loop of the slot picker, a short "How it's built" section linking to the GitHub repo and case study (this page is also your portfolio pitch).
 - Lighthouse 95+ on all four categories.
 

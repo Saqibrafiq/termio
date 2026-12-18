@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Next.js 16 app with strict TypeScript, Tailwind CSS 4 and the React Compiler.
+- Lint (Oxlint and import-boundary rules), Prettier, git hooks that check commit messages, and unit and end-to-end test setup.
+- CI on every pull request: type check, lint, unit tests, build, end-to-end tests with accessibility checks, commit checks, CodeQL and dependency review.
+- Contributor docs, security policy, issue and pull request templates, and architecture decision records 0001, 0002 and 0006.
+
+### Removed
+
+- The 2021 Create React App version. It remains available at tag `v1-2021`.
