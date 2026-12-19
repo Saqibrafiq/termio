@@ -85,3 +85,18 @@ test('when nothing matches, the empty state offers to widen the search', async (
   await expect(page).toHaveURL(/\/doctors$/);
   await expect(results(page).getByRole('heading', { name: '36 doctors' })).toBeVisible();
 });
+
+test('the hero shows how many appointments are free and the soonest ones', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The hero summary is shown on larger screens');
+  await page.goto('/doctors');
+  await expect(page.getByText(/^[\d,]+ free appointments (this|next) week$/)).toBeVisible();
+  const nextFree = page.getByRole('region', { name: 'Next free appointments' });
+  await expect(nextFree.getByRole('listitem')).toHaveCount(3);
+  await expect(nextFree.getByRole('link').first()).toHaveAttribute(
+    'href',
+    /^\/doctors\/[\w-]+\?slot=/,
+  );
+});
