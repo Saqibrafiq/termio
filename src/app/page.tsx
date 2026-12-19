@@ -1,4 +1,7 @@
+import Link from 'next/link';
+import { cn } from '@/shared/lib/cn';
 import { Badge } from '@/shared/ui/badge';
+import { buttonVariants } from '@/shared/ui/button';
 import { Logo } from '@/shared/ui/logo';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 
@@ -22,6 +25,9 @@ export default function LandingPage() {
         <p className="text-lg text-muted-fg">
           Real availability. No phone queues. No double-booking.
         </p>
+        <Link href="/login" className={cn(buttonVariants({ size: 'lg' }), 'self-start')}>
+          Try the demo
+        </Link>
       </main>
     </>
   );

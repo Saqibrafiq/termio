@@ -44,6 +44,8 @@
 
   --hero-from: oklch(0.43 0.09 165);
   --hero-to: oklch(0.33 0.07 165);
+  /* Text on the hero gradient, which is dark in both themes. */
+  --on-hero: oklch(1 0 0);
 }
 
 .dark {
@@ -81,6 +83,7 @@
 
   --hero-from: oklch(0.3 0.05 165);
   --hero-to: oklch(0.22 0.03 165);
+  --on-hero: oklch(0.985 0.004 165);
 }
 
 @theme inline {
@@ -116,6 +119,7 @@
 
   --color-hero-from: var(--hero-from);
   --color-hero-to: var(--hero-to);
+  --color-on-hero: var(--on-hero);
 
   --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -140,6 +144,8 @@
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-lg: 1.25rem;
+  /* Large hero panels (login, app header). */
+  --radius-xl: 2rem;
   --radius-full: 9999px;
 
   --shadow-soft: 0 1px 2px oklch(0.2 0.02 165 / 0.06), 0 4px 16px oklch(0.2 0.02 165 / 0.06);
@@ -203,4 +209,21 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* The deep green hero (login, app header): a warm glow top right over the brand gradient. */
+@utility bg-hero {
+  background-color: var(--hero-to);
+  background-image:
+    radial-gradient(
+      60% 45% at 90% 6%,
+      color-mix(in oklch, var(--accent-400) 32%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      55% 40% at 0% 100%,
+      color-mix(in oklch, var(--brand-500) 40%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, var(--hero-from), var(--hero-to));
 }
