@@ -92,7 +92,10 @@ test('the hero shows how many appointments are free and the soonest ones', async
 }) => {
   test.skip(isMobile, 'The hero summary is shown on larger screens');
   await page.goto('/doctors');
-  await expect(page.getByText(/^[\d,]+ free appointments (this|next) week$/)).toBeVisible();
+  // Streaming can leave a hidden copy of the badge behind; count only what is shown.
+  await expect(
+    page.getByText(/^[\d,]+ free appointments (this|next) week$/).filter({ visible: true }),
+  ).toBeVisible();
   const nextFree = page.getByRole('region', { name: 'Next free appointments' });
   await expect(nextFree.getByRole('listitem')).toHaveCount(3);
   await expect(nextFree.getByRole('link').first()).toHaveAttribute(
