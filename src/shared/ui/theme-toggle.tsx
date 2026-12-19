@@ -9,7 +9,7 @@ import {
   resolveTheme,
   type ThemePreference,
 } from '@/shared/lib/theme';
-import { IconButton } from './icon-button';
+import { IconButton, type IconButtonProps } from './icon-button';
 
 const THEME_CHANGE_EVENT = 'termio-theme-change';
 
@@ -52,7 +52,13 @@ function storePreference(preference: ThemePreference) {
 }
 
 /** Cycles the theme: system → light → dark. The choice is remembered on this device. */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  variant,
+}: {
+  className?: string;
+  variant?: IconButtonProps['variant'];
+}) {
   const preference = useSyncExternalStore<ThemePreference>(
     subscribe,
     readStoredPreference,
@@ -74,6 +80,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <IconButton
       className={className}
+      variant={variant}
       label={`Theme: ${THEME_LABELS[preference]}. Switch to ${THEME_LABELS[next].toLowerCase()}`}
       icon={<Icon strokeWidth={1.75} />}
       onClick={handleClick}

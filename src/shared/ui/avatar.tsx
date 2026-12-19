@@ -35,11 +35,18 @@ export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> &
     name: string;
   };
 
-/** Decorative by default: the name is shown next to it. */
+/**
+ * Decorative: the name is shown or announced next to it. The initials come
+ * from a CSS pseudo-element, not a text node, so they never count as visible
+ * text of a labelled control (axe label-content-name-mismatch).
+ */
 export function Avatar({ className, size, name, ...props }: AvatarProps) {
   return (
-    <span aria-hidden className={cn(avatarVariants({ size }), className)} {...props}>
-      {getInitials(name)}
-    </span>
+    <span
+      aria-hidden
+      data-initials={getInitials(name)}
+      className={cn(avatarVariants({ size }), 'before:content-[attr(data-initials)]', className)}
+      {...props}
+    />
   );
 }

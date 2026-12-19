@@ -16,6 +16,9 @@ const iconButtonVariants = cva(
         outline:
           'border border-border bg-surface-raised hover:bg-surface-2 active:bg-brand-50 disabled:bg-surface-raised',
         ghost: 'hover:bg-surface-2 active:bg-brand-50 disabled:bg-transparent',
+        /** On the green hero: translucent light fill and a light focus ring. */
+        'on-hero':
+          'size-11 bg-on-hero/10 text-on-hero hover:bg-on-hero/20 active:bg-on-hero/25 focus-visible:outline-on-hero [&_svg]:size-5',
       },
     },
     defaultVariants: { variant: 'outline' },

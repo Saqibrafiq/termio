@@ -42,9 +42,12 @@ export function DemoBanner() {
 
   return (
     <aside aria-label="Demo notice" className="bg-accent-50 text-sm text-fg">
-      <div className="mx-auto flex w-full max-w-316 items-center gap-2 px-5 py-1 sm:px-8">
+      <div className="mx-auto flex w-full max-w-300 items-center gap-2 px-5 py-1 sm:px-8">
         <Info aria-hidden className="size-4 shrink-0 text-accent-700" />
-        <p className="flex-1 py-1.5">Demo with fictional doctors and data. Resets nightly.</p>
+        <p className="flex-1 py-1.5">
+          Demo with fictional <span className="max-sm:hidden">doctors and </span>data. Resets
+          nightly.
+        </p>
         <IconButton
           label="Dismiss demo notice"
           variant="ghost"
