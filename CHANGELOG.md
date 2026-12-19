@@ -31,6 +31,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Slot engine: free, bookable times from each doctor's weekly hours, time off and bookings, correct across daylight-saving changes, with the booking rules (2-hour lead time, 60-day horizon, 24-hour change window, 3 upcoming appointments) in one place.
 - App header on a green hero: main navigation that follows the signed-in role, theme toggle and an account menu with sign out; on phones, a bottom tab bar and an account sheet.
 - Menu component with a Storybook story.
+- Doctor search: every doctor with their next free day and first times, specialty chips, sort by next available or family name, "Load more", a loading skeleton, an empty state that offers to remove filters, and a result count for screen readers. The search lives in the URL, so it can be shared and the back button restores it.
 
 ### Changed
 
