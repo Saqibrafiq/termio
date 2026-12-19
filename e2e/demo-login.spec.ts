@@ -21,10 +21,10 @@ test('continuing as a patient creates a demo patient and opens the doctor search
   await continueAs(page, 'patient');
   await expect(page).toHaveURL(/\/doctors$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find a doctor');
-  // The account area streams in; wait for it before reading the name, so the hidden
-  // streaming placeholder is gone.
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
-  await expect(page.getByText(/^\S+ \S+ \(Demo\)$/)).toHaveCount(1);
+  // Next keeps the previous route (/login, which shows an example name) hidden in the DOM,
+  // so only visible matches count.
+  await expect(page.getByText(/^\S+ \S+ \(Demo\)$/).filter({ visible: true })).toHaveCount(1);
   await expectNoSeriousAccessibilityViolations(page);
 });
 
