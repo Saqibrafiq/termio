@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { env } from '@/shared/config/env';
 import { fontVariables } from '@/shared/ui/fonts';
+import { SkipLink } from '@/shared/ui/skip-link';
+import { ThemeScript } from '@/shared/ui/theme-script';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,8 +17,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-surface text-fg">{children}</body>
+    // The theme script adds the `dark` class before hydration.
+    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="flex min-h-full flex-col bg-surface text-fg">
+        <SkipLink />
+        {children}
+      </body>
     </html>
   );
 }

@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Design-system components: Button, Icon button, Badge, Avatar, Alert, Card and Skeleton, with Storybook stories for every state.
 - Form components: Input, Select, Textarea with character counter, Checkbox, Switch, Segmented control and Tabs.
 - Dialog, Sheet (side sheet on larger screens, swipeable bottom sheet on phones) and Toast components.
+- Light and dark themes that follow the system or a remembered choice, with no flash on load, and a theme toggle.
+- Skip link, a designed 404 page and error pages with a retry button and an error reference.
 
 ### Changed
 
