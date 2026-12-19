@@ -1,0 +1,24 @@
+# Local Postgres for development and integration tests: `docker compose up -d`.
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: termio
+      POSTGRES_PASSWORD: termio
+      POSTGRES_DB: termio
+    ports:
+      # Host port 5433 so it never clashes with a Postgres already installed on 5432.
+      - '5433:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      # Creates the separate termio_test database on first start.
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U termio -d termio']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

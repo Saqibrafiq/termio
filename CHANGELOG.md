@@ -20,6 +20,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - Motion foundation: motion tokens shared by CSS and Motion, reduced-motion support, and a selected-pill that slides between tabs and between segmented-control options.
 - Lottie wrapper that loads the player only when an animation is shown, serves its renderer from the app itself, pauses off-screen and shows a still frame under reduced motion.
 - Lighthouse CI on the landing page with budgets (performance 95+, accessibility 100, LCP, CLS, TBT).
+- Postgres database (Docker Compose for local development) with Drizzle schema and migrations for doctors, specialties, weekly availability, time off, appointments and a demo email outbox.
+- Double-booking is blocked by the database: exclusion constraints reject overlapping booked appointments for the same doctor or the same patient.
+- Deterministic demo seed: 36 fictional doctors across Erlangen, Nuremberg and Munich, and a filled two-week calendar for the demo doctor.
+- Integration tests against a real Postgres, run in CI, including two simultaneous bookings of the same slot.
+- Architecture decision records 0003 (exclusion constraint) and 0004 (UTC ranges and Temporal).
 
 ### Changed
 
