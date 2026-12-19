@@ -35,6 +35,8 @@ const TEXT_PAIRS: Array<[foreground: string, background: string]> = [
   ['danger-700', 'danger-50'],
   ['danger-700', 'surface-raised'],
   ['on-danger', 'danger'],
+  ['on-hero', 'hero-from'],
+  ['on-hero', 'hero-to'],
 ];
 
 // Non-text UI (borders of inputs, focus rings): WCAG 1.4.11 needs 3:1.
@@ -42,6 +44,8 @@ const UI_PAIRS: Array<[foreground: string, background: string]> = [
   ['brand-600', 'surface'],
   ['brand-600', 'surface-raised'],
   ['danger', 'surface-raised'],
+  // Large display numbers on the login hero (36px and up), where 3:1 is enough (WCAG 1.4.3).
+  ['accent-400', 'hero-from'],
 ];
 
 describe.each([':root', '.dark'] as const)('colour tokens in %s', (selector) => {

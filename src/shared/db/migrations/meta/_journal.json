@@ -15,6 +15,13 @@
       "when": 1797696812916,
       "tag": "0001_add_appointment_overlap_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797697732239,
+      "tag": "0002_add_auth_tables",
+      "breakpoints": true
     }
   ]
 }

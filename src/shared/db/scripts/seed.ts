@@ -21,7 +21,7 @@ const { database, close } = createDatabase(url, { maxConnections: 1 });
 try {
   await database.transaction(async (transaction) => {
     await transaction.execute(
-      sql`TRUNCATE outbox_emails, appointments, time_off_periods, availability_rules, doctors, specialties, "user" CASCADE`,
+      sql`TRUNCATE outbox_emails, appointments, time_off_periods, availability_rules, doctors, specialties, "user", session, account, verification CASCADE`,
     );
     await transaction.insert(schema.specialties).values(data.specialties);
     await transaction.insert(schema.user).values(data.users);

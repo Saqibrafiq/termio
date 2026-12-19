@@ -56,6 +56,61 @@ export const user = pgTable('user', {
   updatedAt: updatedAt(),
 });
 
+/** Better Auth sessions. Signing out or the nightly demo reset deletes them. */
+export const session = pgTable(
+  'session',
+  {
+    id: text().primaryKey(),
+    token: text().notNull().unique('session_token_unique'),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index('session_user_id_idx').on(table.userId)],
+);
+
+/** Better Auth sign-in methods. The demo signs in without one, but the adapter expects the table. */
+export const account = pgTable(
+  'account',
+  {
+    id: text().primaryKey(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: timestamp({ withTimezone: true }),
+    refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+    scope: text(),
+    password: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index('account_user_id_idx').on(table.userId)],
+);
+
+/** Better Auth one-time values (email verification and similar). */
+export const verification = pgTable(
+  'verification',
+  {
+    id: text().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [index('verification_identifier_idx').on(table.identifier)],
+);
+
 export const specialties = pgTable('specialties', {
   id: uuid().primaryKey().defaultRandom(),
   slug: text().notNull().unique('specialties_slug_unique'),
@@ -199,6 +254,7 @@ export const outboxEmails = pgTable(
 );
 
 export type User = typeof user.$inferSelect;
+export type UserRole = (typeof userRole.enumValues)[number];
 export type Specialty = typeof specialties.$inferSelect;
 export type Doctor = typeof doctors.$inferSelect;
 export type AvailabilityRule = typeof availabilityRules.$inferSelect;
