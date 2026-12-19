@@ -32,6 +32,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - App header on a green hero: main navigation that follows the signed-in role, theme toggle and an account menu with sign out; on phones, a bottom tab bar and an account sheet.
 - Menu component with a Storybook story.
 - Doctor search: every doctor with their next free day and first times, specialty chips, sort by next available or family name, "Load more", a loading skeleton, an empty state that offers to remove filters, and a result count for screen readers. The search lives in the URL, so it can be shared and the back button restores it.
+- Search filters: a hero search bar (what, where, when), filter menus for language, insurance, city and date, an "Available this week" switch and Reset; on phones, one filters sheet that applies all choices together.
 
 ### Changed
 
