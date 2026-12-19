@@ -19,6 +19,8 @@ export {
 export { IconButton, type IconButtonProps } from './icon-button';
 export { Input, type InputProps } from './input';
 export { Logo } from './logo';
+export { MotionProvider } from './motion/motion-provider';
+export { DURATION, EASE_IN_OUT, EASE_OUT, SPRING_GENTLE, SPRING_SNAPPY } from './motion/tokens';
 export {
   SegmentedControl,
   type SegmentedControlOption,

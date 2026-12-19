@@ -2,7 +2,10 @@
 
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
+import * as m from 'motion/react-m';
+import { useId } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { SPRING_SNAPPY } from './motion/tokens';
 
 export type SegmentedControlOption<Value extends string> = { value: Value; label: string };
 
@@ -31,6 +34,8 @@ export function SegmentedControl<Value extends string>({
   name,
   className,
 }: SegmentedControlProps<Value>) {
+  const indicatorId = useId();
+
   function handleValueChange(nextValue: unknown) {
     const option = options.find((candidate) => candidate.value === nextValue);
     if (option) onValueChange?.(option.value);
@@ -53,10 +58,23 @@ export function SegmentedControl<Value extends string>({
           key={option.value}
           value={option.value}
           className={cn(
-            'inline-flex h-8 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-fg',
-            'transition-[background-color,color,box-shadow] duration-(--duration-base) ease-(--ease-out)',
-            'hover:text-fg data-checked:bg-surface-raised data-checked:text-fg data-checked:shadow-soft',
+            'relative isolate inline-flex h-8 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-fg',
+            'transition-colors duration-(--duration-base) ease-(--ease-out)',
+            'hover:text-fg data-checked:text-fg',
             'data-disabled:cursor-not-allowed data-disabled:opacity-45',
+          )}
+          render={(radioProps, state) => (
+            <span {...radioProps}>
+              {state.checked && (
+                <m.span
+                  aria-hidden
+                  layoutId={indicatorId}
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 -z-10 rounded-full bg-surface-raised shadow-soft"
+                />
+              )}
+              {radioProps.children}
+            </span>
           )}
         >
           {option.label}

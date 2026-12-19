@@ -5,13 +5,16 @@
   "description": "Book a doctor in under a minute, with real availability and no double-booking.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "engines": {
     "node": ">=24"
   },
   "packageManager": "pnpm@10.29.1",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/copy-dotlottie-wasm.js && next dev",
+    "build": "node scripts/copy-dotlottie-wasm.js && next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "oxlint --deny-warnings && eslint --max-warnings=0",
@@ -22,14 +25,17 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "prepare": "lefthook install",
-    "storybook": "storybook dev -p 6006 --no-open",
-    "build-storybook": "storybook build --quiet"
+    "storybook": "node scripts/copy-dotlottie-wasm.js && storybook dev -p 6006 --no-open",
+    "build-storybook": "node scripts/copy-dotlottie-wasm.js && storybook build --quiet",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@lottiefiles/dotlottie-react": "^0.22.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -42,6 +48,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-themes": "^11.0.7",
