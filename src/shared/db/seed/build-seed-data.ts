@@ -7,6 +7,7 @@ import type {
   timeOffPeriods,
   user,
 } from '../schema';
+import { DEMO_DOCTOR_EMAIL, DEMO_DOCTOR_USER_ID, DEMO_EMAIL_DOMAIN } from '../demo-accounts';
 import { createRandom } from './random';
 import {
   ACCESS_NOTES,
@@ -26,8 +27,6 @@ import {
 
 export const SEED = 20_270_112;
 export const SEED_TIME_ZONE = 'Europe/Berlin';
-export const DEMO_DOCTOR_USER_ID = 'demo-doctor-lena-hoffmann';
-export const DEMO_DOCTOR_EMAIL = 'lena.hoffmann@demo.termio.invalid';
 /** Rules start well in the past so they apply to any "now". */
 const RULES_VALID_FROM = '2026-01-01';
 /** Share of the demo doctor's slots that are booked. */
@@ -55,7 +54,7 @@ export function slugify(text: string): string {
 }
 
 function emailFor(name: string): string {
-  return `${slugify(name).replace(/-/g, '.')}@demo.termio.invalid`;
+  return `${slugify(name).replace(/-/g, '.')}@${DEMO_EMAIL_DOMAIN}`;
 }
 
 /** Monday of the ISO week that contains `now`, in the seed time zone. */

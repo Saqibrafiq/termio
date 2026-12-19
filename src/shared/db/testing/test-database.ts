@@ -16,6 +16,6 @@ export function createTestDatabase(options?: { maxConnections?: number }) {
 /** Empties every table, so each test starts from a known state. */
 export async function resetTestDatabase(database: Database): Promise<void> {
   await database.execute(
-    sql`TRUNCATE outbox_emails, appointments, time_off_periods, availability_rules, doctors, specialties, "user" CASCADE`,
+    sql`TRUNCATE outbox_emails, appointments, time_off_periods, availability_rules, doctors, specialties, "user", session, account, verification CASCADE`,
   );
 }
