@@ -9,7 +9,7 @@ import {
   user,
 } from '@/shared/db/schema';
 import { createTestDatabase, resetTestDatabase } from '@/shared/db/testing/test-database';
-import { findNextAvailableDays, listDoctorSlots } from './queries';
+import { countFreeSlots, findNextAvailableDays, listDoctorSlots } from './queries';
 
 const { database, close } = createTestDatabase({ maxConnections: 2 });
 
@@ -205,5 +205,28 @@ describe('findNextAvailableDays', () => {
 
   it('returns an empty map for no doctors', async () => {
     expect((await findNextAvailableDays({ doctorIds: [], now })).size).toBe(0);
+  });
+});
+
+describe('countFreeSlots', () => {
+  it('counts the free slots of every doctor in the range', async () => {
+    // Tuesday 12 January: Lena has 6 slots, one of them booked (the cancelled one is free).
+    // Felix only works on Thursdays.
+    const count = await countFreeSlots({
+      now,
+      from: berlin('2027-01-12T00:00'),
+      to: berlin('2027-01-13T00:00'),
+    });
+    expect(count).toBe(5);
+  });
+
+  it('never counts slots inside the booking lead time', async () => {
+    // Monday 11 January 07:00: only 09:00, 09:20 and 09:40 are bookable.
+    const count = await countFreeSlots({ now, from: now, to: berlin('2027-01-12T00:00') });
+    expect(count).toBe(3);
+  });
+
+  it('is zero for an empty range', async () => {
+    expect(await countFreeSlots({ now, from: now, to: now })).toBe(0);
   });
 });
