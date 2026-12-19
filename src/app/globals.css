@@ -42,8 +42,11 @@
   --success: oklch(0.6 0.13 150);
   --warning: oklch(0.75 0.15 75);
 
-  --hero-from: oklch(0.43 0.09 165);
+  --hero-from: oklch(0.47 0.1 165);
   --hero-to: oklch(0.33 0.07 165);
+  /* How strongly the warm (top right) and green (bottom left) glows show over the gradient. */
+  --hero-glow-accent: 32%;
+  --hero-glow-brand: 60%;
   /* Text on the hero gradient, which is dark in both themes. */
   --on-hero: oklch(1 0 0);
 }
@@ -81,8 +84,10 @@
   --success: oklch(0.72 0.13 150);
   --warning: oklch(0.8 0.14 75);
 
-  --hero-from: oklch(0.3 0.05 165);
+  --hero-from: oklch(0.33 0.04 165);
   --hero-to: oklch(0.22 0.03 165);
+  --hero-glow-accent: 12%;
+  --hero-glow-brand: 25%;
   --on-hero: oklch(0.985 0.004 165);
 }
 
@@ -241,12 +246,12 @@
   background-image:
     radial-gradient(
       60% 45% at 90% 6%,
-      color-mix(in oklch, var(--accent-400) 32%, transparent),
+      color-mix(in oklch, var(--accent-400) var(--hero-glow-accent), transparent),
       transparent
     ),
     radial-gradient(
-      55% 40% at 0% 100%,
-      color-mix(in oklch, var(--brand-500) 40%, transparent),
+      70% 55% at 0% 100%,
+      color-mix(in oklch, var(--brand-500) var(--hero-glow-brand), transparent),
       transparent
     ),
     linear-gradient(160deg, var(--hero-from), var(--hero-to));

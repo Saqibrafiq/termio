@@ -38,6 +38,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - The design screenshots and agent instruction files are no longer published; conventions moved to CONTRIBUTING.md.
+- The green hero (search, login and header) now matches the design in both themes: a lighter top, a wider green glow and softer glows in dark mode.
 
 ### Removed
 
