@@ -1,6 +1,7 @@
 import { withThemeByClassName } from '@storybook/addon-themes';
 import type { Preview } from '@storybook/nextjs-vite';
 import { fontVariables } from '../src/shared/ui/fonts';
+import { MotionProvider } from '../src/shared/ui/motion/motion-provider';
 import '../src/app/globals.css';
 
 // Same as the app's root layout: fonts on <html>, so portalled dialogs, sheets and toasts get them too.
@@ -20,9 +21,11 @@ const preview: Preview = {
       parentSelector: 'html',
     }),
     (Story) => (
-      <div className="bg-surface p-6 font-sans text-fg">
-        <Story />
-      </div>
+      <MotionProvider>
+        <div className="bg-surface p-6 font-sans text-fg">
+          <Story />
+        </div>
+      </MotionProvider>
     ),
   ],
 };

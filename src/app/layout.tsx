@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { env } from '@/shared/config/env';
 import { fontVariables } from '@/shared/ui/fonts';
+import { MotionProvider } from '@/shared/ui/motion/motion-provider';
 import { SkipLink } from '@/shared/ui/skip-link';
 import { ThemeScript } from '@/shared/ui/theme-script';
 import './globals.css';
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="flex min-h-full flex-col bg-surface text-fg">
         <SkipLink />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
