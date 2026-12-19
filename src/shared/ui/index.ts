@@ -22,9 +22,12 @@ export { LiveAnnouncement, LiveAnnouncerProvider } from './live-announcer';
 export { Logo } from './logo';
 export {
   Menu,
+  MenuCheckboxItem,
   MenuContent,
   MenuHeader,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
   type MenuContentProps,

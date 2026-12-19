@@ -1,12 +1,10 @@
 'use client';
 
 import { ArrowUpDown } from 'lucide-react';
-import { useQueryStates } from 'nuqs';
-import { useTransition } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from '@/shared/ui/icon-button';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
-import { doctorSearchParsers } from '../lib/search-params';
+import { useDoctorSearch } from '../hooks/use-doctor-search';
 import type { SortOrder } from '../lib/search-options';
 
 const SORT_OPTIONS = [
@@ -19,15 +17,12 @@ const SORT_OPTIONS = [
  * one compact button that switches to the other order; the heading says which one is active.
  */
 export function SortControl() {
-  const [isPending, startTransition] = useTransition();
-  const [{ sort }, setSearch] = useQueryStates(
-    { sort: doctorSearchParsers.sort, page: doctorSearchParsers.page },
-    { shallow: false, startTransition, clearOnDefault: true },
-  );
+  const { search, updateSearch, isPending } = useDoctorSearch();
+  const { sort } = search;
   const otherOption = SORT_OPTIONS.find((option) => option.value !== sort) ?? SORT_OPTIONS[0];
 
   function changeSort(value: SortOrder) {
-    void setSearch({ sort: value, page: null });
+    updateSearch({ sort: value });
   }
 
   return (

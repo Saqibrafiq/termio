@@ -1,8 +1,11 @@
 export { DoctorCard, getDoctorProfileHref } from './components/doctor-card';
 export { DoctorCardSkeleton, DoctorResultsSkeleton } from './components/doctor-card-skeleton';
+export { FilterBar } from './components/filter-bar';
 export { NoDoctorsFound } from './components/no-doctors-found';
+export { SearchBar } from './components/search-bar';
 export { SortControl } from './components/sort-control';
 export { SpecialtyChips } from './components/specialty-chips';
+export { listDateOptions, type DateOption } from './lib/date-options';
 export {
   rankDoctors,
   type DoctorSearchResult,

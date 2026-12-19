@@ -7,8 +7,10 @@ import { findNextAvailableDays } from '@/features/availability/server';
 import {
   DoctorCard,
   DoctorResultsSkeleton,
+  FilterBar,
   getDoctorSearchHref,
   getSearchWindow,
+  listDateOptions,
   loadDoctorSearch,
   NoDoctorsFound,
   rankDoctors,
@@ -106,6 +108,7 @@ async function RankedDoctors({ search }: { search: DoctorSearch }) {
 /**
  * Reads the search from the URL. A new filter remounts the inner boundary, so the skeleton
  * shows while the new results load; "Load more" keeps the current cards on screen instead.
+ * The filter bar stays outside that boundary, so an open filter menu survives each change.
  */
 export async function DoctorSearchResults({
   searchParams,
@@ -113,12 +116,17 @@ export async function DoctorSearchResults({
   searchParams: Promise<SearchParams>;
 }) {
   const search = loadDoctorSearch(await searchParams);
+  await io();
+  const dateOptions = listDateOptions(Temporal.Now.instant(), SEARCH_TIME_ZONE);
   return (
-    <Suspense
-      key={serializeDoctorSearch({ ...search, page: 1 })}
-      fallback={<DoctorResultsSkeleton />}
-    >
-      <RankedDoctors search={search} />
-    </Suspense>
+    <div className="grid gap-8">
+      <FilterBar dateOptions={dateOptions} />
+      <Suspense
+        key={serializeDoctorSearch({ ...search, page: 1 })}
+        fallback={<DoctorResultsSkeleton />}
+      >
+        <RankedDoctors search={search} />
+      </Suspense>
+    </div>
   );
 }
