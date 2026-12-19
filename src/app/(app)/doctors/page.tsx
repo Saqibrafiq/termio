@@ -1,20 +1,27 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AppHero } from '../_components/app-hero';
 
 export const metadata: Metadata = { title: 'Find a doctor' };
 
-/** Placeholder until the search page (next phase). Public: anyone may browse doctors. */
+/** Search filters and results arrive in the next pull request. */
 export default function DoctorSearchPage() {
   return (
-    <main id="main" className="mx-auto grid w-full max-w-316 gap-4 px-5 py-16 sm:px-8">
-      <h1 className="text-4xl">Find a doctor</h1>
-      <p className="max-w-prose text-lg text-muted-fg">
-        Search by specialty, language and date is coming next. You are signed in, and your demo
-        patient is ready to book.
-      </p>
-      <Link href="/" className="self-start text-brand-700 underline underline-offset-4">
-        Back to the start page
-      </Link>
-    </main>
+    <>
+      <AppHero>
+        <div className="grid max-w-160 gap-5 pt-10 sm:pt-16">
+          <h1 className="text-3xl leading-tight text-on-hero sm:text-4xl">
+            Book a doctor who has time for you <em className="text-accent-400">this week.</em>
+          </h1>
+          <p className="text-lg text-on-hero/85">
+            Real, bookable availability from 36 practices in Erlangen, Nuremberg and Munich.
+          </p>
+        </div>
+      </AppHero>
+      <main id="main" className="mx-auto w-full max-w-300 px-5 py-12 sm:px-8">
+        <p className="max-w-prose text-muted-fg">
+          Search by specialty, language and date arrives in the next update of this demo.
+        </p>
+      </main>
+    </>
   );
 }
