@@ -1,7 +1,7 @@
 import { io } from 'next/cache';
 import Link from 'next/link';
 import type { SearchParams } from 'nuqs/server';
-import { Suspense } from 'react';
+import { Suspense, type CSSProperties } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { findNextAvailableDays } from '@/features/availability/server';
 import {
@@ -22,6 +22,7 @@ import {
 import { listDoctors } from '@/features/doctors/server';
 import { buttonVariants } from '@/shared/ui/button';
 import { LiveAnnouncement } from '@/shared/ui/live-announcer';
+import { EntranceEnd } from '@/shared/ui/motion/entrance-end';
 
 function countDoctors(count: number): string {
   return `${count} ${count === 1 ? 'doctor' : 'doctors'}`;
@@ -54,6 +55,7 @@ async function RankedDoctors({ search }: { search: DoctorSearch }) {
 
   return (
     <section aria-labelledby="results-heading" className="grid gap-6">
+      <EntranceEnd />
       <LiveAnnouncement message={`${countDoctors(total)} found`} />
       <div className="flex items-end justify-between gap-4">
         <div className="grid min-w-0 gap-1">
@@ -71,8 +73,12 @@ async function RankedDoctors({ search }: { search: DoctorSearch }) {
         <NoDoctorsFound search={search} />
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((doctor) => (
-            <li key={doctor.id}>
+          {results.map((doctor, index) => (
+            <li
+              key={doctor.id}
+              className="animate-enter"
+              style={{ '--stagger-index': Math.min(index, 7) } as CSSProperties}
+            >
               <DoctorCard doctor={doctor} />
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Suspense } from 'react';
+import { AppFooter } from './_components/app-footer';
 import { BottomTabBar } from './_components/bottom-tab-bar';
 import { DemoBanner } from './_components/demo-banner';
 import { getNavigationItems } from './_components/navigation';
@@ -14,7 +15,10 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
     <NuqsAdapter>
       <DemoBanner />
       {/* Room for the fixed tab bar on phones. */}
-      <div className="flex flex-1 flex-col max-md:pb-20">{children}</div>
+      <div className="flex flex-1 flex-col max-md:pb-20">
+        {children}
+        <AppFooter />
+      </div>
       <Suspense fallback={<BottomTabBar items={getNavigationItems(null)} user={null} />}>
         <SessionTabBar />
       </Suspense>

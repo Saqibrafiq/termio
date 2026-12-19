@@ -32,6 +32,7 @@ export {
   MenuTrigger,
   type MenuContentProps,
 } from './menu';
+export { EntranceEnd } from './motion/entrance-end';
 export { MotionProvider } from './motion/motion-provider';
 export { DURATION, EASE_IN_OUT, EASE_OUT, SPRING_GENTLE, SPRING_SNAPPY } from './motion/tokens';
 export {

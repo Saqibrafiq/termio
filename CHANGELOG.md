@@ -33,6 +33,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Menu component with a Storybook story.
 - Doctor search: every doctor with their next free day and first times, specialty chips, sort by next available or family name, "Load more", a loading skeleton, an empty state that offers to remove filters, and a result count for screen readers. The search lives in the URL, so it can be shared and the back button restores it.
 - Search filters: a hero search bar (what, where, when), filter menus for language, insurance, city and date, an "Available this week" switch and Reset; on phones, one filters sheet that applies all choices together.
+- Search hero: how many appointments are free this week (or next week, once this one is fully booked), the three soonest free appointments, and the booking promises. Result cards fade in one after another on the first load, and app pages end with a footer linking to the code.
 
 ### Changed
 

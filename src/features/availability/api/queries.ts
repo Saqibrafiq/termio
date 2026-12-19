@@ -170,3 +170,37 @@ export async function findNextAvailableDays({
   }
   return result;
 }
+
+/**
+ * How many free, bookable slots all doctors have together in [from, to), for the search
+ * hero ("214 free appointments this week").
+ */
+export async function countFreeSlots({
+  now,
+  from,
+  to,
+}: {
+  now: Temporal.Instant;
+  from: Temporal.Instant;
+  to: Temporal.Instant;
+}): Promise<number> {
+  const searchFrom = later(now, from);
+  if (Temporal.Instant.compare(searchFrom, to) >= 0) return 0;
+  const doctorRows = await getDatabase().select({ id: doctors.id }).from(doctors);
+  const availabilityByDoctor = await loadAvailability(
+    doctorRows.map((doctor) => doctor.id),
+    searchFrom,
+    to,
+  );
+  let count = 0;
+  for (const availability of availabilityByDoctor.values()) {
+    count += generateSlots({
+      ...availability,
+      doctorTimeZone: availability.timeZone,
+      from: searchFrom,
+      to,
+      now,
+    }).length;
+  }
+  return count;
+}

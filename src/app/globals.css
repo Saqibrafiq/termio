@@ -160,6 +160,14 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --animate-shimmer: shimmer 1.6s var(--ease-in-out) infinite;
+  --animate-fade-up: fade-up var(--duration-base) var(--ease-out) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
 
   @keyframes shimmer {
     from {
@@ -167,6 +175,22 @@
     }
     to {
       background-position: -200% 0;
+    }
+  }
+}
+
+/*
+ * Entrance for lists on the first page load only: items fade up one after another
+ * (set --stagger-index on each). Once <EntranceEnd /> marks the page as entered, lists that
+ * stream in later (after a filter change) appear without animating again.
+ */
+@utility animate-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: var(--animate-fade-up);
+    animation-delay: calc(var(--stagger-index, 0) * 40ms);
+
+    :root[data-entered] & {
+      animation: none;
     }
   }
 }
