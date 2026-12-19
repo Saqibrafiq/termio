@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import { DoctorResultsSkeleton } from '@/features/doctors';
+import { LiveAnnouncerProvider } from '@/shared/ui/live-announcer';
 import { AppHero } from '../_components/app-hero';
+import { DoctorSearchResults } from './_components/doctor-search-results';
+import { SpecialtyFilter, SpecialtyFilterSkeleton } from './_components/specialty-filter';
 
 export const metadata: Metadata = { title: 'Find a doctor' };
 
-/** Search filters and results arrive in the next pull request. */
-export default function DoctorSearchPage() {
+/** Static hero; specialty chips and results stream in and follow the URL. */
+export default function DoctorSearchPage({ searchParams }: PageProps<'/doctors'>) {
   return (
     <>
       <AppHero>
@@ -13,14 +18,20 @@ export default function DoctorSearchPage() {
             Book a doctor who has time for you <em className="text-accent-400">this week.</em>
           </h1>
           <p className="text-lg text-on-hero/85">
-            Real, bookable availability from 36 practices in Erlangen, Nuremberg and Munich.
+            Real, bookable availability from 36 practices in Erlangen, Nuremberg and Munich. Pick a
+            time and you are done in under a minute.
           </p>
         </div>
       </AppHero>
-      <main id="main" className="mx-auto w-full max-w-300 px-5 py-12 sm:px-8">
-        <p className="max-w-prose text-muted-fg">
-          Search by specialty, language and date arrives in the next update of this demo.
-        </p>
+      <main id="main" className="mx-auto grid w-full max-w-300 gap-10 px-5 py-10 sm:px-8">
+        <Suspense fallback={<SpecialtyFilterSkeleton />}>
+          <SpecialtyFilter searchParams={searchParams} />
+        </Suspense>
+        <LiveAnnouncerProvider>
+          <Suspense fallback={<DoctorResultsSkeleton />}>
+            <DoctorSearchResults searchParams={searchParams} />
+          </Suspense>
+        </LiveAnnouncerProvider>
       </main>
     </>
   );
