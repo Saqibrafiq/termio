@@ -18,6 +18,7 @@ export {
 } from './dialog';
 export { IconButton, type IconButtonProps } from './icon-button';
 export { Input, type InputProps } from './input';
+export { LiveAnnouncement, LiveAnnouncerProvider } from './live-announcer';
 export { Logo } from './logo';
 export {
   Menu,
@@ -50,4 +51,5 @@ export { Switch, type SwitchProps } from './switch';
 export { Tab, Tabs, TabsList, TabsPanel, type TabProps } from './tabs';
 export { TextareaField, type TextareaFieldProps } from './textarea-field';
 export { ThemeToggle } from './theme-toggle';
+export { timeChipVariants, type TimeChipVariants } from './time-chip';
 export { Toaster, toast } from './toaster';

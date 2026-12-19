@@ -1,0 +1,42 @@
+import type { Temporal } from 'temporal-polyfill';
+
+/** British English gives the day-month order used across the app: "Tue 12 Jan". */
+const LOCALE = 'en-GB';
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function getFormatter(timeZone: string, options: Intl.DateTimeFormatOptions) {
+  const key = `${timeZone}|${JSON.stringify(options)}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(LOCALE, { ...options, timeZone });
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/** Noon UTC on an ISO calendar date, so formatting it in UTC never shifts the day. */
+function calendarDateToDate(isoDate: string): Date {
+  return new Date(`${isoDate}T12:00:00Z`);
+}
+
+/** `2027-01-12` → "Tue 12 Jan". */
+export function formatShortDate(isoDate: string): string {
+  return getFormatter('UTC', { weekday: 'short', day: 'numeric', month: 'short' }).format(
+    calendarDateToDate(isoDate),
+  );
+}
+
+/** `2027-01-12` → "Tuesday 12 January", for accessible names. */
+export function formatLongDate(isoDate: string): string {
+  return getFormatter('UTC', { weekday: 'long', day: 'numeric', month: 'long' }).format(
+    calendarDateToDate(isoDate),
+  );
+}
+
+/** Wall-clock time of an instant in a time zone, 24-hour: "09:40". */
+export function formatTime(instant: Temporal.Instant, timeZone: string): string {
+  return getFormatter(timeZone, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
+    new Date(instant.epochMilliseconds),
+  );
+}
