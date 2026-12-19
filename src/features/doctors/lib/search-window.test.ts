@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 import { describe, expect, it } from 'vitest';
-import { getSearchWindow } from './search-window';
+import { getCalendarWeek, getSearchWindow } from './search-window';
 
 const timeZone = 'Europe/Berlin';
 // Wednesday 13 January 2027, 09:30 in Berlin.
@@ -57,5 +57,21 @@ describe('getSearchWindow', () => {
 
   it('ignores an impossible date', () => {
     expect(getSearchWindow({ date: '2027-02-30', thisWeek: false, now, timeZone })).toBeNull();
+  });
+});
+
+describe('getCalendarWeek', () => {
+  it('runs next week from Monday midnight to the following Monday', () => {
+    expect(describeWindow(getCalendarWeek({ now, timeZone, weeksAhead: 1 }))).toEqual({
+      from: '2027-01-18T00:00:00',
+      to: '2027-01-25T00:00:00',
+    });
+  });
+
+  it('starts this week now', () => {
+    expect(describeWindow(getCalendarWeek({ now, timeZone }))).toEqual({
+      from: '2027-01-13T09:30:00',
+      to: '2027-01-18T00:00:00',
+    });
   });
 });

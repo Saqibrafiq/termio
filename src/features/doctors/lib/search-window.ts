@@ -15,6 +15,27 @@ function startOfDay(date: Temporal.PlainDate, timeZone: string): Temporal.Instan
 }
 
 /**
+ * A calendar week (Monday to Sunday) in the practice time zone. This week starts now;
+ * later weeks start on their Monday at midnight.
+ */
+export function getCalendarWeek({
+  now,
+  timeZone,
+  weeksAhead = 0,
+}: {
+  now: Temporal.Instant;
+  timeZone: string;
+  weeksAhead?: number;
+}): SearchWindow {
+  const today = now.toZonedDateTimeISO(timeZone).toPlainDate();
+  const monday = today.subtract({ days: today.dayOfWeek - 1 }).add({ weeks: weeksAhead });
+  return {
+    from: weeksAhead === 0 ? now : startOfDay(monday, timeZone),
+    to: startOfDay(monday.add({ weeks: 1 }), timeZone),
+  };
+}
+
+/**
  * When results must have a free slot, from the "Available on" date and the "Available this
  * week" toggle. `null` means no time filter (the whole booking horizon). With both set, the
  * window is their overlap, which can be empty: then no doctor matches.
@@ -34,11 +55,7 @@ export function getSearchWindow({
 }): SearchWindow | null {
   const windows: SearchWindow[] = [];
 
-  if (thisWeek) {
-    const today = now.toZonedDateTimeISO(timeZone).toPlainDate();
-    const nextMonday = today.add({ days: 8 - today.dayOfWeek });
-    windows.push({ from: now, to: startOfDay(nextMonday, timeZone) });
-  }
+  if (thisWeek) windows.push(getCalendarWeek({ now, timeZone }));
 
   const day = date === null ? null : parsePlainDate(date);
   if (day) {
