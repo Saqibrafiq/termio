@@ -45,13 +45,11 @@ const LAST_NAMES = [
 /** Picks an index in [0, length). Injected so tests are deterministic. */
 export type PickIndex = (length: number) => number;
 
-const UINT32_RANGE = 2 ** 32;
-
-/** Scales a random 32-bit value to [0, length), so every name is equally likely (no modulo bias). */
-export const pickRandomIndex: PickIndex = (length) => {
-  const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
-  return Math.floor((value / UINT32_RANGE) * length);
-};
+/**
+ * Display names are not secrets, so plain Math.random is enough. Anything that must be
+ * unguessable (ids, emails) uses crypto.randomUUID instead.
+ */
+export const pickRandomIndex: PickIndex = (length) => Math.floor(Math.random() * length);
 
 /** A realistic, clearly fictional patient name, for example "Jonas Weber (Demo)". */
 export function createDemoPatientName(pickIndex: PickIndex = pickRandomIndex): string {
