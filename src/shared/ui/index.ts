@@ -18,6 +18,7 @@ export {
 } from './dialog';
 export { IconButton, type IconButtonProps } from './icon-button';
 export { Input, type InputProps } from './input';
+export { Logo } from './logo';
 export {
   SegmentedControl,
   type SegmentedControlOption,
@@ -37,4 +38,5 @@ export { Skeleton } from './skeleton';
 export { Switch, type SwitchProps } from './switch';
 export { Tab, Tabs, TabsList, TabsPanel, type TabProps } from './tabs';
 export { TextareaField, type TextareaFieldProps } from './textarea-field';
+export { ThemeToggle } from './theme-toggle';
 export { Toaster, toast } from './toaster';
