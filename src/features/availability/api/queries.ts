@@ -107,33 +107,48 @@ export async function listDoctorSlots({
 
 const SEARCH_STEP_DAYS = 7;
 
+function earlier(first: Temporal.Instant, second: Temporal.Instant): Temporal.Instant {
+  return Temporal.Instant.compare(first, second) <= 0 ? first : second;
+}
+
+function later(first: Temporal.Instant, second: Temporal.Instant): Temporal.Instant {
+  return Temporal.Instant.compare(first, second) >= 0 ? first : second;
+}
+
 /**
- * For each doctor, the first day with free slots within the booking horizon. Doctors with
- * nothing free are missing from the map. Loads all data once, then searches week by week.
+ * For each doctor, the first day with free slots and all free slots on that day. Searches
+ * the booking horizon, or only `within` when given (for "available on" and "this week"
+ * filters). Doctors with nothing free are missing from the map. Loads all data once, then
+ * searches week by week in memory.
  */
 export async function findNextAvailableDays({
   doctorIds,
   now,
+  within,
 }: {
   doctorIds: readonly string[];
   now: Temporal.Instant;
+  within?: { from: Temporal.Instant; to: Temporal.Instant };
 }): Promise<Map<string, NextAvailableDay>> {
   // A day lies inside the horizon plus up to one day either side; load that much.
-  const loadTo = getLatestBookableStart(now).add({ hours: 48 });
-  const availabilityByDoctor = await loadAvailability(doctorIds, now, loadTo);
+  const horizonEnd = getLatestBookableStart(now).add({ hours: 48 });
+  const searchFrom = within ? later(now, within.from) : now;
+  const searchTo = within ? earlier(horizonEnd, within.to) : horizonEnd;
   const result = new Map<string, NextAvailableDay>();
+  if (Temporal.Instant.compare(searchFrom, searchTo) >= 0) return result;
+  const availabilityByDoctor = await loadAvailability(doctorIds, searchFrom, searchTo);
 
   for (const [doctorId, availability] of availabilityByDoctor) {
     const input = { ...availability, doctorTimeZone: availability.timeZone, now };
     for (
-      let from = now;
-      Temporal.Instant.compare(from, loadTo) < 0;
+      let from = searchFrom;
+      Temporal.Instant.compare(from, searchTo) < 0;
       from = from.add({ hours: 24 * SEARCH_STEP_DAYS })
     ) {
       const [first] = generateSlots({
         ...input,
         from,
-        to: from.add({ hours: 24 * SEARCH_STEP_DAYS }),
+        to: earlier(from.add({ hours: 24 * SEARCH_STEP_DAYS }), searchTo),
       });
       if (!first) continue;
       const date = first.start.toZonedDateTimeISO(availability.timeZone).toPlainDate();
@@ -144,7 +159,11 @@ export async function findNextAvailableDays({
         .toInstant();
       result.set(doctorId, {
         date: date.toString(),
-        slots: generateSlots({ ...input, from: dayStart, to: dayEnd }),
+        slots: generateSlots({
+          ...input,
+          from: later(dayStart, searchFrom),
+          to: earlier(dayEnd, searchTo),
+        }),
       });
       break;
     }

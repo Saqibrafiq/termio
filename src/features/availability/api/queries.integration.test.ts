@@ -176,6 +176,33 @@ describe('findNextAvailableDays', () => {
     expect(days.has(CLOSED)).toBe(false);
   });
 
+  it('searches only inside the given window', async () => {
+    const within = { from: berlin('2027-01-13T00:00'), to: berlin('2027-01-14T00:00') };
+    const days = await findNextAvailableDays({ doctorIds: [LENA, FELIX], now, within });
+    expect(days.get(LENA)?.date).toBe('2027-01-13');
+    expect(localTimes(days.get(LENA)!.slots)).toEqual([
+      '08:00',
+      '08:20',
+      '08:40',
+      '09:00',
+      '09:20',
+      '09:40',
+    ]);
+    // Felix only works on Thursdays.
+    expect(days.has(FELIX)).toBe(false);
+  });
+
+  it('cuts the free day at the end of the window', async () => {
+    const within = { from: now, to: berlin('2027-01-11T09:30') };
+    const days = await findNextAvailableDays({ doctorIds: [LENA], now, within });
+    expect(localTimes(days.get(LENA)!.slots)).toEqual(['09:00']);
+  });
+
+  it('finds nothing in an empty or past window', async () => {
+    const past = { from: berlin('2027-01-04T00:00'), to: berlin('2027-01-05T00:00') };
+    expect((await findNextAvailableDays({ doctorIds: [LENA], now, within: past })).size).toBe(0);
+  });
+
   it('returns an empty map for no doctors', async () => {
     expect((await findNextAvailableDays({ doctorIds: [], now })).size).toBe(0);
   });
