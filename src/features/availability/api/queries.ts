@@ -1,0 +1,153 @@
+import 'server-only';
+import { and, eq, inArray, sql } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import { Temporal } from 'temporal-polyfill';
+import { getLatestBookableStart } from '@/shared/config/policies';
+import { getDatabase } from '@/shared/db/client';
+import type { InstantRange } from '@/shared/db/instant-range';
+import { appointments, availabilityRules, doctors, timeOffPeriods } from '@/shared/db/schema';
+import { generateSlots, type Slot, type WeeklyRule } from '../lib/generate-slots';
+
+/** Everything slot generation needs for one doctor. */
+type DoctorAvailability = {
+  timeZone: string;
+  slotMinutes: number;
+  rules: WeeklyRule[];
+  timeOff: InstantRange[];
+  booked: InstantRange[];
+};
+
+/** The first day with free slots, in the doctor's time zone, and all free slots on it. */
+export type NextAvailableDay = {
+  /** ISO date in the doctor's time zone, e.g. `2027-01-12`. */
+  date: string;
+  slots: Slot[];
+};
+
+function overlapsRange(column: AnyPgColumn, from: Temporal.Instant, to: Temporal.Instant) {
+  return sql`${column} && tstzrange(${from.toString()}::timestamptz, ${to.toString()}::timestamptz, '[)')`;
+}
+
+/** Loads rules, time off and booked appointments for several doctors in three queries. */
+async function loadAvailability(
+  doctorIds: readonly string[],
+  from: Temporal.Instant,
+  to: Temporal.Instant,
+): Promise<Map<string, DoctorAvailability>> {
+  const result = new Map<string, DoctorAvailability>();
+  if (doctorIds.length === 0) return result;
+  const database = getDatabase();
+  const ids = [...doctorIds];
+
+  const [doctorRows, ruleRows, timeOffRows, bookedRows] = await Promise.all([
+    database
+      .select({ id: doctors.id, timeZone: doctors.timezone, slotMinutes: doctors.slotMinutes })
+      .from(doctors)
+      .where(inArray(doctors.id, ids)),
+    database
+      .select({
+        doctorId: availabilityRules.doctorId,
+        weekday: availabilityRules.weekday,
+        startLocal: availabilityRules.startLocal,
+        endLocal: availabilityRules.endLocal,
+        validFrom: availabilityRules.validFrom,
+        validUntil: availabilityRules.validUntil,
+      })
+      .from(availabilityRules)
+      .where(inArray(availabilityRules.doctorId, ids)),
+    database
+      .select({ doctorId: timeOffPeriods.doctorId, period: timeOffPeriods.period })
+      .from(timeOffPeriods)
+      .where(
+        and(inArray(timeOffPeriods.doctorId, ids), overlapsRange(timeOffPeriods.period, from, to)),
+      ),
+    database
+      .select({ doctorId: appointments.doctorId, period: appointments.period })
+      .from(appointments)
+      .where(
+        and(
+          inArray(appointments.doctorId, ids),
+          eq(appointments.status, 'booked'),
+          overlapsRange(appointments.period, from, to),
+        ),
+      ),
+  ]);
+
+  for (const doctor of doctorRows) {
+    result.set(doctor.id, {
+      timeZone: doctor.timeZone,
+      slotMinutes: doctor.slotMinutes,
+      rules: [],
+      timeOff: [],
+      booked: [],
+    });
+  }
+  for (const { doctorId, ...rule } of ruleRows) result.get(doctorId)?.rules.push(rule);
+  for (const row of timeOffRows) result.get(row.doctorId)?.timeOff.push(row.period);
+  for (const row of bookedRows) result.get(row.doctorId)?.booked.push(row.period);
+  return result;
+}
+
+/** Free, bookable slots of one doctor in [from, to). Empty for an unknown doctor. */
+export async function listDoctorSlots({
+  doctorId,
+  from,
+  to,
+  now,
+}: {
+  doctorId: string;
+  from: Temporal.Instant;
+  to: Temporal.Instant;
+  now: Temporal.Instant;
+}): Promise<Slot[]> {
+  const availability = (await loadAvailability([doctorId], from, to)).get(doctorId);
+  if (!availability) return [];
+  return generateSlots({ ...availability, doctorTimeZone: availability.timeZone, from, to, now });
+}
+
+const SEARCH_STEP_DAYS = 7;
+
+/**
+ * For each doctor, the first day with free slots within the booking horizon. Doctors with
+ * nothing free are missing from the map. Loads all data once, then searches week by week.
+ */
+export async function findNextAvailableDays({
+  doctorIds,
+  now,
+}: {
+  doctorIds: readonly string[];
+  now: Temporal.Instant;
+}): Promise<Map<string, NextAvailableDay>> {
+  // A day lies inside the horizon plus up to one day either side; load that much.
+  const loadTo = getLatestBookableStart(now).add({ hours: 48 });
+  const availabilityByDoctor = await loadAvailability(doctorIds, now, loadTo);
+  const result = new Map<string, NextAvailableDay>();
+
+  for (const [doctorId, availability] of availabilityByDoctor) {
+    const input = { ...availability, doctorTimeZone: availability.timeZone, now };
+    for (
+      let from = now;
+      Temporal.Instant.compare(from, loadTo) < 0;
+      from = from.add({ hours: 24 * SEARCH_STEP_DAYS })
+    ) {
+      const [first] = generateSlots({
+        ...input,
+        from,
+        to: from.add({ hours: 24 * SEARCH_STEP_DAYS }),
+      });
+      if (!first) continue;
+      const date = first.start.toZonedDateTimeISO(availability.timeZone).toPlainDate();
+      const dayStart = date.toZonedDateTime({ timeZone: availability.timeZone }).toInstant();
+      const dayEnd = date
+        .add({ days: 1 })
+        .toZonedDateTime({ timeZone: availability.timeZone })
+        .toInstant();
+      result.set(doctorId, {
+        date: date.toString(),
+        slots: generateSlots({ ...input, from: dayStart, to: dayEnd }),
+      });
+      break;
+    }
+  }
+  return result;
+}

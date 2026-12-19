@@ -28,6 +28,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Demo login without passwords: "Continue as patient" creates your own fictional patient, "Continue as doctor" opens the shared demo doctor, Dr. Lena Hoffmann.
 - Sign out, a demo notice on every app page that can be dismissed, and role checks that send each role to its own pages.
 - Architecture decision record 0007 (demo authentication).
+- Slot engine: free, bookable times from each doctor's weekly hours, time off and bookings, correct across daylight-saving changes, with the booking rules (2-hour lead time, 60-day horizon, 24-hour change window, 3 upcoming appointments) in one place.
 
 ### Changed
 

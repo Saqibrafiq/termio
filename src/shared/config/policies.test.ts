@@ -1,0 +1,51 @@
+import { Temporal } from 'temporal-polyfill';
+import { describe, expect, it } from 'vitest';
+import {
+  canPatientChangeAppointment,
+  getEarliestBookableStart,
+  getLatestBookableStart,
+  hasReachedUpcomingAppointmentLimit,
+  isBookableStart,
+} from './policies';
+
+const now = Temporal.Instant.from('2027-01-12T09:00:00Z');
+
+describe('booking window', () => {
+  it('starts two hours from now', () => {
+    expect(getEarliestBookableStart(now).toString()).toBe('2027-01-12T11:00:00Z');
+  });
+
+  it('ends sixty days from now', () => {
+    expect(getLatestBookableStart(now).toString()).toBe('2027-03-13T09:00:00Z');
+  });
+
+  it('accepts a slot exactly two hours away and rejects one a minute earlier', () => {
+    expect(isBookableStart(Temporal.Instant.from('2027-01-12T11:00:00Z'), now)).toBe(true);
+    expect(isBookableStart(Temporal.Instant.from('2027-01-12T10:59:00Z'), now)).toBe(false);
+  });
+
+  it('rejects a slot beyond sixty days', () => {
+    expect(isBookableStart(Temporal.Instant.from('2027-03-13T09:01:00Z'), now)).toBe(false);
+  });
+});
+
+describe('canPatientChangeAppointment', () => {
+  it('allows changes while the start is at least 24 hours away', () => {
+    expect(canPatientChangeAppointment(Temporal.Instant.from('2027-01-13T09:00:00Z'), now)).toBe(
+      true,
+    );
+  });
+
+  it('blocks changes inside the 24-hour window', () => {
+    expect(canPatientChangeAppointment(Temporal.Instant.from('2027-01-13T08:59:00Z'), now)).toBe(
+      false,
+    );
+  });
+});
+
+describe('hasReachedUpcomingAppointmentLimit', () => {
+  it('allows a third booking but not a fourth', () => {
+    expect(hasReachedUpcomingAppointmentLimit(2)).toBe(false);
+    expect(hasReachedUpcomingAppointmentLimit(3)).toBe(true);
+  });
+});
