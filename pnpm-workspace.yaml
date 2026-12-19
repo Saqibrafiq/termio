@@ -7,3 +7,8 @@ onlyBuiltDependencies:
   - lefthook
   - sharp
   - unrs-resolver
+
+# drizzle-kit's loader pins esbuild 0.18, which has a moderate advisory (GHSA-67mh-4wv8-2f99,
+# dev-server only). Use the esbuild the rest of the toolchain already uses.
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.28.2
