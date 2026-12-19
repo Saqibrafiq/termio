@@ -4,10 +4,9 @@ import { listSpecialties } from '@/features/doctors/server';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 export async function SpecialtyFilter({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const [search, specialties] = await Promise.all([
-    searchParams.then(loadDoctorSearch),
-    listSpecialties(),
-  ]);
+  // Read the URL first: it makes this part request-time, so the build never queries the database.
+  const search = loadDoctorSearch(await searchParams);
+  const specialties = await listSpecialties();
   return <SpecialtyChips specialties={specialties} search={search} />;
 }
 
