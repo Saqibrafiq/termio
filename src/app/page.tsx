@@ -1,4 +1,6 @@
-import { Badge, Logo, ThemeToggle } from '@/shared/ui';
+import { Badge } from '@/shared/ui/badge';
+import { Logo } from '@/shared/ui/logo';
+import { ThemeToggle } from '@/shared/ui/theme-toggle';
 
 export default function LandingPage() {
   return (
