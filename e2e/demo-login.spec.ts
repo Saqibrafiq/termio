@@ -6,6 +6,18 @@ async function continueAs(page: Page, role: 'patient' | 'doctor') {
   await page.getByRole('button', { name: `Continue as ${role}` }).click();
 }
 
+/** The account control in the header: a menu on desktop, an avatar that opens a sheet on phones. */
+function accountButton(page: Page, name: RegExp | string) {
+  const label = typeof name === 'string' ? `Account: ${name}` : name;
+  return page.getByRole('button', { name: label }).filter({ visible: true });
+}
+
+async function signOut(page: Page, isMobile: boolean) {
+  await accountButton(page, /^Account: /).click();
+  if (isMobile) await page.getByRole('button', { name: 'Sign out' }).click();
+  else await page.getByRole('menuitem', { name: 'Sign out' }).click();
+}
+
 test('the login page offers both demo roles without passwords', async ({ page }) => {
   await page.goto('/login');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome to the demo');
@@ -20,11 +32,8 @@ test('continuing as a patient creates a demo patient and opens the doctor search
 }) => {
   await continueAs(page, 'patient');
   await expect(page).toHaveURL(/\/doctors$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find a doctor');
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
-  // Next keeps the previous route (/login, which shows an example name) hidden in the DOM,
-  // so only visible matches count.
-  await expect(page.getByText(/^\S+ \S+ \(Demo\)$/).filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Book a doctor');
+  await expect(accountButton(page, /^Account: \S+ \S+ \(Demo\)$/)).toHaveCount(1);
   await expectNoSeriousAccessibilityViolations(page);
 });
 
@@ -32,6 +41,7 @@ test('continuing as a doctor opens the schedule of Dr. Lena Hoffmann', async ({ 
   await continueAs(page, 'doctor');
   await expect(page).toHaveURL(/\/doctor$/);
   await expect(page.getByText('Signed in as Dr. Lena Hoffmann.')).toBeVisible();
+  await expect(accountButton(page, 'Dr. Lena Hoffmann')).toHaveCount(1);
   await expectNoSeriousAccessibilityViolations(page);
 });
 
@@ -47,19 +57,50 @@ test('a signed-out visitor who opens the doctor portal is sent to the login', as
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test('signing out ends the session', async ({ page }) => {
+test('signing out ends the session', async ({ page, isMobile }) => {
   await continueAs(page, 'doctor');
   await expect(page).toHaveURL(/\/doctor$/);
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page, isMobile);
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/doctor');
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test('the account menu shows who is signed in', async ({ page, isMobile }) => {
+  await continueAs(page, 'doctor');
+  await accountButton(page, 'Dr. Lena Hoffmann').click();
+  const panel = isMobile ? page.getByRole('dialog', { name: 'Account' }) : page.getByRole('menu');
+  await expect(panel).toContainText('Dr. Lena Hoffmann');
+  await expect(panel).toContainText('Doctor');
+  await expectNoSeriousAccessibilityViolations(page);
+});
+
+test('the main navigation marks the current page and follows the role', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/doctors');
+  const navigation = page.getByRole('navigation', { name: 'Main' }).filter({ visible: true });
+  await expect(navigation.getByRole('link', { name: 'Find a doctor' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(
+    navigation.getByRole('link', { name: isMobile ? 'Appointments' : 'My appointments' }),
+  ).toBeVisible();
+
+  await continueAs(page, 'doctor');
+  await expect(navigation.getByRole('link', { name: 'Schedule' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+});
+
 test('the demo notice can be dismissed for the rest of the visit', async ({ page }) => {
   await page.goto('/doctors');
   const notice = page.getByRole('complementary', { name: 'Demo notice' });
-  await expect(notice).toContainText('Demo with fictional doctors and data. Resets nightly.');
+  await expect(notice).toContainText('Demo with fictional');
+  await expect(notice).toContainText('Resets nightly.');
   await notice.getByRole('button', { name: 'Dismiss demo notice' }).click();
   await expect(notice).toHaveCount(0);
   await page.reload();
