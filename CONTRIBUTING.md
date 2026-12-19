@@ -8,7 +8,7 @@ Requirements: Node 24 (see `.nvmrc`), pnpm 10 (`corepack enable`), Docker.
 
 ```bash
 pnpm install          # also installs the git hooks (lefthook)
-cp .env.example .env.local
+cp .env.example .env.local  # then set BETTER_AUTH_SECRET (openssl rand -base64 32)
 docker compose up -d  # Postgres on host port 5433 (dev and test databases)
 pnpm db:setup         # apply migrations and load the demo data
 pnpm dev

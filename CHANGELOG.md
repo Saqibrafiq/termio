@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Deterministic demo seed: 36 fictional doctors across Erlangen, Nuremberg and Munich, and a filled two-week calendar for the demo doctor.
 - Integration tests against a real Postgres, run in CI, including two simultaneous bookings of the same slot.
 - Architecture decision records 0003 (exclusion constraint) and 0004 (UTC ranges and Temporal).
+- Demo login without passwords: "Continue as patient" creates your own fictional patient, "Continue as doctor" opens the shared demo doctor, Dr. Lena Hoffmann.
+- Sign out, a demo notice on every app page that can be dismissed, and role checks that send each role to its own pages.
+- Architecture decision record 0007 (demo authentication).
 
 ### Changed
 
