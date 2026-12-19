@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { Check } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
@@ -48,4 +49,53 @@ export function MenuSeparator({ className, ...props }: ComponentProps<typeof Bas
 /** Non-interactive heading at the top of a menu, e.g. who is signed in. */
 export function MenuHeader({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cn('grid gap-1 px-3 pt-2 pb-1.5', className)} {...props} />;
+}
+
+/** A group of mutually exclusive choices; pair with MenuRadioItem. */
+export const MenuRadioGroup = BaseMenu.RadioGroup;
+
+const choiceClasses = cn(itemClasses, 'pr-3 pl-9 relative data-checked:font-medium');
+
+const indicatorClasses = 'absolute left-3 inline-flex [&_svg]:text-brand-700!';
+
+/** One choice of a MenuRadioGroup; shows a check mark when selected and closes the menu. */
+export function MenuRadioItem({
+  className,
+  children,
+  closeOnClick = true,
+  ...props
+}: ComponentProps<typeof BaseMenu.RadioItem>) {
+  return (
+    <BaseMenu.RadioItem
+      className={cn(choiceClasses, className)}
+      closeOnClick={closeOnClick}
+      {...props}
+    >
+      <BaseMenu.RadioItemIndicator className={indicatorClasses}>
+        <Check aria-hidden strokeWidth={2} />
+      </BaseMenu.RadioItemIndicator>
+      {children}
+    </BaseMenu.RadioItem>
+  );
+}
+
+/** An on/off choice that keeps the menu open by default, for picking several values. */
+export function MenuCheckboxItem({
+  className,
+  children,
+  closeOnClick = false,
+  ...props
+}: ComponentProps<typeof BaseMenu.CheckboxItem>) {
+  return (
+    <BaseMenu.CheckboxItem
+      className={cn(choiceClasses, className)}
+      closeOnClick={closeOnClick}
+      {...props}
+    >
+      <BaseMenu.CheckboxItemIndicator className={indicatorClasses}>
+        <Check aria-hidden strokeWidth={2} />
+      </BaseMenu.CheckboxItemIndicator>
+      {children}
+    </BaseMenu.CheckboxItem>
+  );
 }
