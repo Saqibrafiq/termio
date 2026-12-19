@@ -17,6 +17,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Dialog, Sheet (side sheet on larger screens, swipeable bottom sheet on phones) and Toast components.
 - Light and dark themes that follow the system or a remembered choice, with no flash on load, and a theme toggle.
 - Skip link, a designed 404 page and error pages with a retry button and an error reference.
+- Motion foundation: motion tokens shared by CSS and Motion, reduced-motion support, and a selected-pill that slides between tabs and between segmented-control options.
+- Lottie wrapper that loads the player only when an animation is shown, serves its renderer from the app itself, pauses off-screen and shows a still frame under reduced motion.
+- Lighthouse CI on the landing page with budgets (performance 95+, accessibility 100, LCP, CLS, TBT).
 
 ### Changed
 
