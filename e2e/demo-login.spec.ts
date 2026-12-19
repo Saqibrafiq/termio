@@ -21,8 +21,10 @@ test('continuing as a patient creates a demo patient and opens the doctor search
   await continueAs(page, 'patient');
   await expect(page).toHaveURL(/\/doctors$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find a doctor');
-  await expect(page.getByText(/^\S+ \S+ \(Demo\)$/)).toBeAttached();
+  // The account area streams in; wait for it before reading the name, so the hidden
+  // streaming placeholder is gone.
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByText(/^\S+ \S+ \(Demo\)$/)).toHaveCount(1);
   await expectNoSeriousAccessibilityViolations(page);
 });
 
