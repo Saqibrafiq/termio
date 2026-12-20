@@ -1,7 +1,9 @@
 'use client';
 
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, LogOut, Mail } from 'lucide-react';
+import Link from 'next/link';
 import { useTransition } from 'react';
+import { DEMO_OUTBOX_PATH } from '@/shared/lib/app-paths';
 import { cn } from '@/shared/lib/cn';
 import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
@@ -10,6 +12,7 @@ import {
   MenuContent,
   MenuHeader,
   MenuItem,
+  MenuLinkItem,
   MenuSeparator,
   MenuTrigger,
 } from '@/shared/ui/menu';
@@ -45,6 +48,10 @@ export function UserMenu({ user, className }: { user: SessionUser; className?: s
           </Badge>
         </MenuHeader>
         <MenuSeparator />
+        <MenuLinkItem render={<Link href={DEMO_OUTBOX_PATH} />}>
+          <Mail aria-hidden />
+          Demo outbox
+        </MenuLinkItem>
         <MenuItem disabled={isSigningOut} onClick={() => startSignOut(() => signOutAction())}>
           <LogOut aria-hidden />
           {isSigningOut ? 'Signing out…' : 'Sign out'}

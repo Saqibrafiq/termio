@@ -42,6 +42,11 @@ export function MenuItem({ className, ...props }: ComponentProps<typeof BaseMenu
   return <BaseMenu.Item className={cn(itemClasses, className)} {...props} />;
 }
 
+/** A menu entry that navigates; pass the link element with `render`, e.g. a Next `<Link>`. */
+export function MenuLinkItem({ className, ...props }: ComponentProps<typeof BaseMenu.LinkItem>) {
+  return <BaseMenu.LinkItem className={cn(itemClasses, className)} {...props} />;
+}
+
 export function MenuSeparator({ className, ...props }: ComponentProps<typeof BaseMenu.Separator>) {
   return <BaseMenu.Separator className={cn('my-1.5 h-px bg-border', className)} {...props} />;
 }

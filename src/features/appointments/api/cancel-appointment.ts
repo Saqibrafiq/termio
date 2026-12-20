@@ -9,7 +9,8 @@ import { appointments } from '@/shared/db/schema';
 import { actionFailure, type ActionResult } from '@/shared/lib/action-result';
 import { cancelAppointmentSchema } from '../lib/cancel-appointment-schema';
 
-export type CancelAppointmentResult = ActionResult<{ id: string }>;
+/** `hasChanged` is false when it was already cancelled (so no second email goes out). */
+export type CancelAppointmentResult = ActionResult<{ id: string; hasChanged: boolean }>;
 
 const WINDOW_CLOSED_MESSAGE = `Less than ${CANCELLATION_WINDOW_HOURS} hours left. Please call the practice.`;
 
@@ -61,7 +62,7 @@ export async function cancelAppointment({
       ),
     )
     .returning({ id: appointments.id });
-  if (cancelled) return { ok: true, data: cancelled };
+  if (cancelled) return { ok: true, data: { id: cancelled.id, hasChanged: true } };
 
   // Nothing changed: explain why.
   const [current] = await database
@@ -69,7 +70,9 @@ export async function cancelAppointment({
     .from(appointments)
     .where(isOwn);
   if (!current) return actionFailure('NOT_FOUND', 'This appointment could not be found.');
-  if (current.status === 'cancelled') return { ok: true, data: { id: appointmentId } };
+  if (current.status === 'cancelled') {
+    return { ok: true, data: { id: appointmentId, hasChanged: false } };
+  }
   if (current.status === 'booked' && !canPatientChangeAppointment(current.period.start, now)) {
     return actionFailure('CANCELLATION_WINDOW_CLOSED', WINDOW_CLOSED_MESSAGE);
   }

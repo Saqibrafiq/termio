@@ -73,7 +73,12 @@ export async function rescheduleAppointment({
   if (start.equals(current.period.start)) {
     return {
       ok: true,
-      data: { id: appointmentId, ...toSlotOption(current.period), version: current.version },
+      data: {
+        id: appointmentId,
+        ...toSlotOption(current.period),
+        version: current.version,
+        previousStart: current.period.start.toString(),
+      },
     };
   }
   const doctor = { id: current.doctorId, timeZone: current.timeZone };
@@ -92,7 +97,8 @@ export async function rescheduleAppointment({
     const [moved] = await retryOnDeadlock(() =>
       database
         .update(appointments)
-        .set({ period: slot, version: sql`${appointments.version} + 1` })
+        // A new time gets its own reminder.
+        .set({ period: slot, version: sql`${appointments.version} + 1`, reminderSentAt: null })
         .where(
           and(
             isOwn,
@@ -105,7 +111,15 @@ export async function rescheduleAppointment({
     );
     // Changed between the read and the update (another tab, the practice, or the clock).
     if (!moved) return actionFailure('APPOINTMENT_CHANGED', CHANGED_MESSAGE);
-    return { ok: true, data: { id: appointmentId, ...toSlotOption(slot), version: moved.version } };
+    return {
+      ok: true,
+      data: {
+        id: appointmentId,
+        ...toSlotOption(slot),
+        version: moved.version,
+        previousStart: current.period.start.toString(),
+      },
+    };
   } catch (error) {
     const code = mapDatabaseError(error);
     if (code === 'SLOT_TAKEN') {

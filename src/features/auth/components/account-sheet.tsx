@@ -1,9 +1,13 @@
 'use client';
 
+import { Mail } from 'lucide-react';
+import Link from 'next/link';
 import type { ReactElement } from 'react';
+import { DEMO_OUTBOX_PATH } from '@/shared/lib/app-paths';
 import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
-import { Sheet, SheetContent, SheetTrigger } from '@/shared/ui/sheet';
+import { buttonVariants } from '@/shared/ui/button';
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/shared/ui/sheet';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import type { SessionUser } from '@/shared/auth/session-user';
 import { SignOutButton } from './sign-out-button';
@@ -29,7 +33,16 @@ export function AccountSheet({ user, trigger }: { user: SessionUser; trigger: Re
             <span className="text-sm text-muted-fg">Theme</span>
             <ThemeToggle />
           </div>
-          <div className="border-t border-border pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            {/* Closes the sheet as it navigates. */}
+            <SheetClose
+              nativeButton={false}
+              render={<Link href={DEMO_OUTBOX_PATH} />}
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              <Mail aria-hidden />
+              Demo outbox
+            </SheetClose>
             <SignOutButton />
           </div>
         </div>

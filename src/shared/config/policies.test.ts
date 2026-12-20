@@ -6,6 +6,7 @@ import {
   getLatestBookableStart,
   hasReachedUpcomingAppointmentLimit,
   isBookableStart,
+  isReminderDue,
 } from './policies';
 
 const now = Temporal.Instant.from('2027-01-12T09:00:00Z');
@@ -47,5 +48,27 @@ describe('hasReachedUpcomingAppointmentLimit', () => {
   it('allows a third booking but not a fourth', () => {
     expect(hasReachedUpcomingAppointmentLimit(2)).toBe(false);
     expect(hasReachedUpcomingAppointmentLimit(3)).toBe(true);
+  });
+});
+
+describe('isReminderDue', () => {
+  const start = Temporal.Instant.from('2027-01-13T09:00:00Z');
+  const bookedAt = Temporal.Instant.from('2027-01-05T10:00:00Z');
+
+  it('is due from 24 hours before the start until it starts', () => {
+    expect(isReminderDue({ start, bookedAt, now: start.subtract({ hours: 24 }) })).toBe(true);
+    expect(isReminderDue({ start, bookedAt, now: start.subtract({ minutes: 1 }) })).toBe(true);
+  });
+
+  it('is not due earlier, or once the appointment has started', () => {
+    expect(isReminderDue({ start, bookedAt, now: start.subtract({ hours: 25 }) })).toBe(false);
+    expect(isReminderDue({ start, bookedAt, now: start })).toBe(false);
+  });
+
+  it('skips appointments booked less than 24 hours ahead', () => {
+    const lateBooking = start.subtract({ hours: 20 });
+    expect(isReminderDue({ start, bookedAt: lateBooking, now: start.subtract({ hours: 2 }) })).toBe(
+      false,
+    );
   });
 });

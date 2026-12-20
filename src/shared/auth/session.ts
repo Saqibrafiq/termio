@@ -23,3 +23,10 @@ export async function requireRole(role: UserRole): Promise<SessionUser> {
   if (user.role !== role) redirect(getHomePath(user.role));
   return user;
 }
+
+/** Guards a page open to both roles: signed-out visitors go to /login. */
+export async function requireSignedIn(): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (!user) redirect('/login');
+  return user;
+}
