@@ -4,20 +4,7 @@ import {
   describeFormProblems,
   getDoctorShortName,
   getFreeCancellationDeadline,
-  getShortAddress,
 } from './booking-details';
-
-describe('getShortAddress', () => {
-  it('keeps the street and the city', () => {
-    expect(getShortAddress('Hauptstraße 41, 91054 Erlangen', 'Erlangen')).toBe(
-      'Hauptstraße 41, Erlangen',
-    );
-  });
-
-  it('keeps an address without a comma', () => {
-    expect(getShortAddress('Hauptstraße 41', 'Erlangen')).toBe('Hauptstraße 41');
-  });
-});
 
 describe('getDoctorShortName', () => {
   it('keeps the title and the last name', () => {

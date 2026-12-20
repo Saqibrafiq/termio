@@ -39,6 +39,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Booking screens: "Continue" on a doctor profile opens "Confirm your appointment" as a dialog (a bottom sheet on phones); a direct link or refresh shows it as a page. The form has an optional reason (140 characters, no health information) and the cancellation policy, with an error summary that takes focus. When the time was just taken, "Pick another time" offers the 3 closest free times in one click and keeps what you entered. Success shows "You’re booked." with the date, time, doctor, address and the free-cancellation deadline.
 - Signing in from a booking (or any page that needs it) brings you back there with your chosen time.
 - Add to calendar: the booking confirmation downloads the appointment as an iCalendar (.ics) file in UTC with a reminder an hour before, for Google Calendar, Apple Calendar and Outlook. Only the patient and the doctor can download it.
+- My appointments: Upcoming, Past and Cancelled tabs (kept in the URL), a summary of the next visit, a calendar download on every upcoming appointment, and tips on the cancellation rules. Past visits offer "Book again", cancelled ones "Find a new time".
+- Cancel an appointment from the list after a confirmation: the card disappears at once, and comes back with an error message if cancelling fails. Within 24 hours of the start, cancelling is locked and the practice's phone number is shown instead.
 
 ### Changed
 

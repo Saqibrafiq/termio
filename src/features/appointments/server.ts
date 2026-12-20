@@ -1,3 +1,4 @@
 import 'server-only';
 
-export { getAppointmentCalendarEvent } from './api/queries';
+export { cancelAppointmentAction } from './api/actions';
+export { getAppointmentCalendarEvent, listPatientAppointments } from './api/queries';

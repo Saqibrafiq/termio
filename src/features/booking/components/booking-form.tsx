@@ -17,6 +17,7 @@ import {
 import { Temporal } from 'temporal-polyfill';
 import { CANCELLATION_WINDOW_HOURS } from '@/shared/config/policies';
 import { cn } from '@/shared/lib/cn';
+import { getShortAddress } from '@/shared/lib/short-address';
 import {
   formatLongDate,
   formatShortDate,
@@ -40,7 +41,6 @@ import { REASON_MAX_LENGTH } from '../lib/book-appointment-schema';
 import {
   describeFormProblems,
   getDoctorShortName,
-  getShortAddress,
   type BookingDoctor,
 } from '../lib/booking-details';
 import { BookingConfirmation } from './booking-confirmation';

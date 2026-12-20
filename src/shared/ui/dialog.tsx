@@ -19,6 +19,8 @@ export type DialogContentProps = {
   hasCloseButton?: boolean;
   /** Element to focus when the dialog opens; by default the first focusable element. */
   initialFocus?: BaseDialog.Popup.Props['initialFocus'];
+  /** Element to focus when the dialog closes; by default the element that opened it. */
+  finalFocus?: BaseDialog.Popup.Props['finalFocus'];
 };
 
 /**
@@ -30,12 +32,14 @@ export function DialogContent({
   className,
   hasCloseButton = false,
   initialFocus,
+  finalFocus,
 }: DialogContentProps) {
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className={backdropClasses} />
       <BaseDialog.Popup
         initialFocus={initialFocus}
+        finalFocus={finalFocus}
         className={cn(
           'fixed z-50 grid max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto bg-surface-raised text-fg shadow-raised',
           'inset-x-0 bottom-0 rounded-t-lg px-5 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
