@@ -23,7 +23,8 @@ export function DoctorCardSkeleton() {
 /** Loading state of the results: heading, sort control and one page of cards. */
 export function DoctorResultsSkeleton() {
   return (
-    <div className="grid gap-6" aria-busy aria-label="Loading doctors">
+    <div className="grid gap-6" aria-busy>
+      <span className="sr-only">Loading doctors</span>
       <div className="flex items-end justify-between gap-4">
         <div className="grid gap-2">
           <Skeleton className="h-9 w-48" />
