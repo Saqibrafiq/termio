@@ -1,19 +1,25 @@
 'use client';
 
 import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from 'lucide-react';
-import { Toaster as SonnerToaster } from 'sonner';
+import { Toaster as SonnerToaster, type ToasterProps as SonnerToasterProps } from 'sonner';
+
+export type ToasterProps = {
+  /** Distance from the screen edges on phones, for example to clear a fixed tab bar. */
+  mobileOffset?: SonnerToasterProps['mobileOffset'];
+};
 
 const iconClasses = 'size-5';
 
 /**
- * Renders toasts (Sonner) in the style of the Toast design. Mount once in the root layout and
+ * Renders toasts (Sonner) in the style of the Toast design. Mount once in a layout and
  * call `toast.success(…)` / `toast.info(…)` / `toast.error(…)` from anywhere. Toasts are
  * announced politely to screen readers; actions such as Undo go in `action`.
  */
-export function Toaster() {
+export function Toaster({ mobileOffset }: ToasterProps) {
   return (
     <SonnerToaster
       position="bottom-center"
+      mobileOffset={mobileOffset}
       closeButton
       containerAriaLabel="Notifications"
       icons={{

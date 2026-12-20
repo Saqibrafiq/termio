@@ -1,5 +1,6 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Suspense } from 'react';
+import { Toaster } from '@/shared/ui/toaster';
 import { AppFooter } from './_components/app-footer';
 import { BottomTabBarView } from './_components/bottom-tab-bar';
 import { DemoBanner } from './_components/demo-banner';
@@ -7,9 +8,9 @@ import { getNavigationItems } from './_components/navigation';
 import { SessionTabBar } from './_components/session-tab-bar';
 
 /**
- * Shell for app pages: demo notice, the page (which starts with its own hero), and the phone
- * tab bar, plus the `@modal` slot (booking over the profile). NuqsAdapter lets client filters
- * read and write the URL search params.
+ * Shell for app pages: demo notice, the page (which starts with its own hero), the phone tab
+ * bar and toasts, plus the `@modal` slot (booking over the profile). NuqsAdapter lets client
+ * filters read and write the URL search params.
  */
 export default function AppLayout({ children, modal }: LayoutProps<'/'>) {
   return (
@@ -27,6 +28,8 @@ export default function AppLayout({ children, modal }: LayoutProps<'/'>) {
       >
         <SessionTabBar />
       </Suspense>
+      {/* On phones, toasts sit above the tab bar. */}
+      <Toaster mobileOffset={{ bottom: 'calc(6rem + env(safe-area-inset-bottom))' }} />
     </NuqsAdapter>
   );
 }
