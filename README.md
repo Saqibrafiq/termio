@@ -10,11 +10,11 @@ Rebuild in progress. The original 2021 version is kept at tag [`v1-2021`](../../
 
 The interface is designed in Figma: desktop, mobile and dark-mode screens, a component library, and the design foundations behind them.
 
-| Page | What's in it |
-| --- | --- |
-| [Screens · Desktop](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=0-1) | Desktop booking flow |
-| [Screens · Mobile](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=15-9658) | Mobile layouts |
-| [Screens · Dark](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=15-8058) | Dark mode |
-| [Components](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=2-39) | Reusable UI components |
-| [Foundations](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=2-40) | Colour, typography and spacing |
-| [Case study](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=15-14485) | Design process and decisions |
+| Page                                                                                                                | What's in it                   |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| [Screens · Desktop](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=0-1)    | Desktop booking flow           |
+| [Screens · Mobile](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=15-9658) | Mobile layouts                 |
+| [Screens · Dark](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=15-8058)   | Dark mode                      |
+| [Components](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=2-39)          | Reusable UI components         |
+| [Foundations](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=2-40)         | Colour, typography and spacing |
+| [Case study](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design?node-id=15-14485)      | Design process and decisions   |
