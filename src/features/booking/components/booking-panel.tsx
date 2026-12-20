@@ -11,9 +11,9 @@ import { cn } from '@/shared/lib/cn';
 import { formatLongDate, formatShortDate, formatTime } from '@/shared/lib/format-date-time';
 import { Badge } from '@/shared/ui/badge';
 import { Button, buttonVariants } from '@/shared/ui/button';
-import { getInitialDay, getSlotDate, type SlotPickerDay } from '../lib/picker-week';
-import { slotPickerParsers } from '../lib/slot-picker-params';
-import { SlotPicker } from './slot-picker';
+import { getInitialDay, getSlotDate, type SlotPickerDay } from '@/shared/lib/picker-week';
+import { slotPickerParsers } from '@/shared/lib/slot-picker-params';
+import { SlotPicker } from '@/shared/ui/slot-picker';
 
 export type BookingPanelProps = {
   doctor: {

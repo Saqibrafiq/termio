@@ -9,7 +9,10 @@ export type PatientAppointment = {
   start: string;
   end: string;
   status: 'booked' | 'cancelled' | 'completed';
+  /** Bumped on every change; a reschedule sends it back to detect concurrent changes. */
+  version: number;
   doctor: {
+    id: string;
     slug: string;
     displayName: string;
     specialtyName: string;
@@ -123,4 +126,30 @@ export function describeAppointmentLists(lists: AppointmentLists): string {
       ? next.relativeDay.toLowerCase()
       : `on ${formatShortDate(next.date)}`;
   return `${lists.upcoming.length} upcoming · your next visit is ${day} at ${time}`;
+}
+
+/**
+ * The card at a new time, for the optimistic move before the server answers: date, day label
+ * and group follow the new start. `today` is the local date at the practice.
+ */
+export function moveAppointmentItem(
+  item: AppointmentListItem,
+  { start, end }: { start: string; end: string },
+  today: string,
+): AppointmentListItem {
+  const date = getLocalDate(start, item.doctor.timeZone);
+  const relativeDay = getRelativeDayLabel(date, Temporal.PlainDate.from(today));
+  return {
+    ...item,
+    start,
+    end,
+    date: date.toString(),
+    relativeDay,
+    isThisWeek: relativeDay !== null,
+  };
+}
+
+/** Soonest first, for the upcoming list after an optimistic move. */
+export function sortByStart<T extends PatientAppointment>(items: readonly T[]): T[] {
+  return items.toSorted(byStart);
 }

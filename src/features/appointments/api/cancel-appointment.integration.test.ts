@@ -211,7 +211,9 @@ describe('listPatientAppointments', () => {
       start: '2027-01-12T09:20:00Z',
       end: '2027-01-12T09:40:00Z',
       status: 'booked',
+      version: 1,
       doctor: {
+        id: LENA,
         slug: 'lena-hoffmann',
         displayName: 'Dr. Lena Hoffmann',
         specialtyName: 'General practice',

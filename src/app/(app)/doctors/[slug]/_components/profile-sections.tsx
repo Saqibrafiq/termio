@@ -9,7 +9,7 @@ import {
   listDoctorWeek,
   listWeeklyRules,
 } from '@/features/availability/server';
-import { BookingPanel, loadSlotPickerParams, resolvePickerWeek } from '@/features/booking';
+import { BookingPanel } from '@/features/booking';
 import {
   describeInsurance,
   DoctorAboutCard,
@@ -22,6 +22,8 @@ import {
 } from '@/features/doctors';
 import { getDoctorBySlug, type DoctorProfile } from '@/features/doctors/server';
 import { formatShortDate, formatTime } from '@/shared/lib/format-date-time';
+import { resolvePickerWeek } from '@/shared/lib/picker-week';
+import { loadSlotPickerParams } from '@/shared/lib/slot-picker-params';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 type SlugParams = Promise<{ slug: string }>;

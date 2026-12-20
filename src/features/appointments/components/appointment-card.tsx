@@ -76,14 +76,16 @@ export type AppointmentCardProps = {
   item: AppointmentListItem;
   /** Opens the cancel confirmation. Upcoming appointments only. */
   onCancel?: (item: AppointmentListItem) => void;
+  /** Opens the reschedule sheet. Upcoming appointments only. */
+  onReschedule?: (item: AppointmentListItem) => void;
 };
 
 /**
  * One appointment, as in the Appointment card design. Upcoming cards offer the calendar file
- * and cancelling; within 24 hours both online changes are locked and the practice's number is
+ * cancelling and rescheduling; within 24 hours online changes are locked and the practice's number is
  * shown instead. Past and cancelled cards link back to the doctor.
  */
-export function AppointmentCard({ item, onCancel }: AppointmentCardProps) {
+export function AppointmentCard({ item, onCancel, onReschedule }: AppointmentCardProps) {
   const { doctor, tab } = item;
   const isUpcoming = tab === 'upcoming';
   const isLocked = isUpcoming && !item.canChange;
@@ -185,6 +187,16 @@ export function AppointmentCard({ item, onCancel }: AppointmentCardProps) {
               className={cn(buttonVariants({ variant: 'ghost' }), actionClasses)}
             >
               Cancel
+            </button>
+            <button
+              type="button"
+              disabled={isLocked}
+              aria-describedby={isLocked ? lockedNoticeId : undefined}
+              aria-label={`Reschedule appointment: ${withDoctor}`}
+              onClick={() => onReschedule?.(item)}
+              className={cn(buttonVariants({ variant: 'secondary' }), actionClasses)}
+            >
+              Reschedule
             </button>
           </>
         ) : (

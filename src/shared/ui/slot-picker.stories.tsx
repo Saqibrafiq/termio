@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
-import type { SlotPickerDay } from '../lib/picker-week';
+import type { SlotPickerDay } from '@/shared/lib/picker-week';
 import { SlotPicker, type SlotPickerProps } from './slot-picker';
 
 /** Monday 11 to Sunday 17 January 2027; times in Berlin (UTC+1 in winter). */
@@ -53,7 +53,7 @@ function InteractiveSlotPicker(props: SlotPickerProps) {
 }
 
 const meta = {
-  title: 'Booking/SlotPicker',
+  title: 'Design system/SlotPicker',
   component: SlotPicker,
   parameters: { layout: 'centered' },
   args: {
