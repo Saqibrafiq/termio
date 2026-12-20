@@ -45,44 +45,47 @@ export function SheetContent({
   return (
     <Drawer.Portal>
       <Drawer.Backdrop className={backdropClasses} />
-      <Drawer.Popup
-        className={cn(
-          'fixed z-50 flex flex-col bg-surface-raised text-fg shadow-raised outline-none',
-          'inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] rounded-t-lg',
-          'sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-full sm:max-w-120 sm:rounded-l-lg sm:rounded-tr-none',
-          'translate-x-[var(--drawer-swipe-movement-x,0px)] translate-y-[var(--drawer-swipe-movement-y,0px)]',
-          'transition-[translate] duration-(--duration-slow) ease-(--ease-out) data-swiping:duration-0',
-          'data-ending-style:duration-(--duration-base)',
-          'data-ending-style:translate-y-full data-starting-style:translate-y-full',
-          'sm:data-starting-style:translate-x-full sm:data-starting-style:translate-y-0',
-          'sm:data-ending-style:translate-x-full sm:data-ending-style:translate-y-0',
-          className,
-        )}
-      >
-        <div
-          aria-hidden
-          className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden"
-        />
-        <header className="flex items-start gap-4 px-5 pt-5 sm:px-7 sm:pt-7">
-          <div className="grid flex-1 gap-2">
-            <Drawer.Title className={overlayTitleClasses}>{title}</Drawer.Title>
-            {description && (
-              <Drawer.Description className="text-muted-fg">{description}</Drawer.Description>
-            )}
-          </div>
-          <Drawer.Close
-            render={<IconButton variant="ghost" label="Close" icon={<X strokeWidth={1.75} />} />}
+      {/* The viewport enables swipe-to-dismiss and touch scroll locking. */}
+      <Drawer.Viewport className="fixed inset-0 z-50">
+        <Drawer.Popup
+          className={cn(
+            'fixed z-50 flex flex-col bg-surface-raised text-fg shadow-raised outline-none',
+            'inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] rounded-t-lg',
+            'sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-full sm:max-w-120 sm:rounded-l-lg sm:rounded-tr-none',
+            'translate-x-[var(--drawer-swipe-movement-x,0px)] translate-y-[var(--drawer-swipe-movement-y,0px)]',
+            'transition-[translate] duration-(--duration-slow) ease-(--ease-out) data-swiping:duration-0',
+            'data-ending-style:duration-(--duration-base)',
+            'data-ending-style:translate-y-full data-starting-style:translate-y-full',
+            'sm:data-starting-style:translate-x-full sm:data-starting-style:translate-y-0',
+            'sm:data-ending-style:translate-x-full sm:data-ending-style:translate-y-0',
+            className,
+          )}
+        >
+          <div
+            aria-hidden
+            className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden"
           />
-        </header>
-        <Drawer.Content className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
-          {children}
-        </Drawer.Content>
-        {footer && (
-          <div className="flex gap-3 border-t border-border px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7 sm:py-6">
-            {footer}
-          </div>
-        )}
-      </Drawer.Popup>
+          <header className="flex items-start gap-4 px-5 pt-5 sm:px-7 sm:pt-7">
+            <div className="grid flex-1 gap-2">
+              <Drawer.Title className={overlayTitleClasses}>{title}</Drawer.Title>
+              {description && (
+                <Drawer.Description className="text-muted-fg">{description}</Drawer.Description>
+              )}
+            </div>
+            <Drawer.Close
+              render={<IconButton variant="ghost" label="Close" icon={<X strokeWidth={1.75} />} />}
+            />
+          </header>
+          <Drawer.Content className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
+            {children}
+          </Drawer.Content>
+          {footer && (
+            <div className="flex gap-3 border-t border-border px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7 sm:py-6">
+              {footer}
+            </div>
+          )}
+        </Drawer.Popup>
+      </Drawer.Viewport>
     </Drawer.Portal>
   );
 }

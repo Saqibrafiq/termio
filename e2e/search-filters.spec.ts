@@ -39,7 +39,9 @@ test.describe('on larger screens', () => {
     await page.goto('/doctors');
     const search = page.getByRole('search', { name: 'Search doctors' });
     await search.getByLabel('Where').selectOption('Munich');
-    await search.getByLabel('When').selectOption({ label: 'This week' });
+    await search.getByRole('button', { name: /^When/ }).click();
+    await page.getByRole('button', { name: 'This week' }).click();
+    await expect(search.getByRole('button', { name: 'When This week' })).toBeVisible();
     await search.getByRole('button', { name: 'Search' }).click();
     await expect(page).toHaveURL(/city=Munich/);
     await expect(page).toHaveURL(/thisWeek=true/);
@@ -54,6 +56,24 @@ test.describe('on larger screens', () => {
         return contents.every((content) => content.includes('Munich'));
       })
       .toBe(true);
+  });
+
+  test('the date calendar works with the keyboard and applies at once', async ({ page }) => {
+    await page.goto('/doctors');
+    await page.getByRole('button', { name: /^Date/ }).click();
+    // Today is the calendar's tab stop.
+    await page.locator('[aria-current="date"]').focus();
+    await expectNoSeriousAccessibilityViolations(page);
+    // Earlier days are shown but can't be chosen; the arrow keys move a day at a time.
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
+    await expect(page.getByRole('button', { name: /^Date Tomorrow, / })).toBeVisible();
+
+    // Quick choices sit above the calendar.
+    await page.getByRole('button', { name: /^Date/ }).click();
+    await page.getByRole('button', { name: 'Any date' }).click();
+    await expect(page).toHaveURL(/\/doctors$/);
   });
 
   test('filter menus apply at once and Reset clears them', async ({ page }) => {
@@ -94,6 +114,11 @@ test.describe('on phones', () => {
       'aria-pressed',
       'true',
     );
+    await sheet.getByRole('button', { name: 'Tomorrow' }).click();
+    await expect(sheet.getByRole('button', { name: 'Tomorrow' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expectNoSeriousAccessibilityViolations(page);
     // Nothing changes until the choices are applied.
     await expect(page).toHaveURL(/\/doctors$/);
@@ -102,6 +127,7 @@ test.describe('on phones', () => {
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/language=tr/);
     await expect(page).toHaveURL(/city=Munich/);
-    await expect(page.getByRole('button', { name: 'Filters 2 active' })).toBeVisible();
+    await expect(page).toHaveURL(/date=/);
+    await expect(page.getByRole('button', { name: 'Filters 3 active' })).toBeVisible();
   });
 });

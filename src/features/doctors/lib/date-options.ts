@@ -1,24 +1,28 @@
-import type { Temporal } from 'temporal-polyfill';
+import { Temporal } from 'temporal-polyfill';
 import { BOOKING_HORIZON_DAYS } from '@/shared/config/policies';
 import { formatShortDate } from '@/shared/lib/format-date-time';
 
-/** One choice of the "Available on" filter: an ISO date and how it reads. */
-export type DateOption = { value: string; label: string };
+/** The dates the "Available on" filter offers: today up to the booking horizon (ISO dates). */
+export type DateRange = { today: string; lastDay: string };
 
-/** Days offered in the date filter; later dates stay reachable through the URL. */
-const OFFERED_DAYS = Math.min(14, BOOKING_HORIZON_DAYS);
-
-/** Today, tomorrow and the following days in the practice time zone. */
-export function listDateOptions(now: Temporal.Instant, timeZone: string): DateOption[] {
+/** Today and the last bookable day in the practice time zone. */
+export function getDateRange(now: Temporal.Instant, timeZone: string): DateRange {
   const today = now.toZonedDateTimeISO(timeZone).toPlainDate();
-  return Array.from({ length: OFFERED_DAYS }, (_, offset) => {
-    const value = today.add({ days: offset }).toString();
-    const prefix = offset === 0 ? 'Today, ' : offset === 1 ? 'Tomorrow, ' : '';
-    return { value, label: `${prefix}${formatShortDate(value)}` };
-  });
+  return {
+    today: today.toString(),
+    lastDay: today.add({ days: BOOKING_HORIZON_DAYS }).toString(),
+  };
 }
 
-/** The label of a chosen date, also for dates outside the offered list. */
-export function getDateLabel(value: string, options: readonly DateOption[]): string {
-  return options.find((option) => option.value === value)?.label ?? formatShortDate(value);
+/** The ISO date after `today`. */
+export function getTomorrow(today: string): string {
+  return Temporal.PlainDate.from(today).add({ days: 1 }).toString();
+}
+
+/** How a chosen date reads: "Today, Sat 19 Dec", "Tomorrow, Sun 20 Dec" or "Tue 12 Jan". */
+export function getDateLabel(value: string, today: string): string {
+  const date = formatShortDate(value);
+  if (value === today) return `Today, ${date}`;
+  if (value === getTomorrow(today)) return `Tomorrow, ${date}`;
+  return date;
 }

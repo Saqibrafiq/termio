@@ -10,9 +10,10 @@ import { Sheet, SheetContent, SheetFooterActions } from '@/shared/ui/sheet';
 import { Switch } from '@/shared/ui/switch';
 import type { Specialty } from '../api/queries';
 import { CLEARED_FILTERS, useDoctorSearch } from '../hooks/use-doctor-search';
-import { getDateLabel, type DateOption } from '../lib/date-options';
+import { getDateLabel, type DateRange } from '../lib/date-options';
 import { countActiveFilters, type DoctorSearch } from '../lib/search-params';
 import { CITIES, INSURANCE_TYPES, LANGUAGES } from '../lib/search-options';
+import { DatePicker } from './date-picker';
 
 type Draft = Pick<
   DoctorSearch,
@@ -43,10 +44,10 @@ function HeroPill({ onClick, children }: { onClick: () => void; children: ReactN
  * until "Show doctors", so the results don't reload behind the sheet on every tap.
  */
 export function MobileFilters({
-  dateOptions,
+  dateRange,
   specialties,
 }: {
-  dateOptions: readonly DateOption[];
+  dateRange: DateRange;
   specialties: readonly Specialty[];
 }) {
   const { search, updateSearch } = useDoctorSearch();
@@ -70,7 +71,7 @@ export function MobileFilters({
   }
 
   const whenLabel = search.date
-    ? getDateLabel(search.date, dateOptions)
+    ? getDateLabel(search.date, dateRange.today)
     : search.thisWeek
       ? 'This week'
       : 'Any date';
@@ -157,23 +158,14 @@ export function MobileFilters({
               </Select>
             </div>
 
-            <div className="grid gap-2">
-              <label htmlFor={`${fieldId}-date`} className="text-sm font-medium">
-                Available on
-              </label>
-              <Select
-                id={`${fieldId}-date`}
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm font-medium">Available on</legend>
+              <DatePicker
                 value={draft.date ?? ''}
-                onChange={(event) => changeDraft({ date: event.target.value || null })}
-              >
-                <option value="">Any date</option>
-                {dateOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
+                range={dateRange}
+                onValueChange={(value) => changeDraft({ date: value === '' ? null : value })}
+              />
+            </fieldset>
 
             <fieldset className="grid gap-2">
               <legend className="mb-2 text-sm font-medium">Language</legend>

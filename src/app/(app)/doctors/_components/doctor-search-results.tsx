@@ -10,7 +10,7 @@ import {
   FilterBar,
   getDoctorSearchHref,
   getSearchWindow,
-  listDateOptions,
+  getDateRange,
   loadDoctorSearch,
   NoDoctorsFound,
   rankDoctors,
@@ -123,10 +123,10 @@ export async function DoctorSearchResults({
 }) {
   const search = loadDoctorSearch(await searchParams);
   await io();
-  const dateOptions = listDateOptions(Temporal.Now.instant(), SEARCH_TIME_ZONE);
+  const dateRange = getDateRange(Temporal.Now.instant(), SEARCH_TIME_ZONE);
   return (
     <div className="grid gap-8">
-      <FilterBar dateOptions={dateOptions} />
+      <FilterBar dateRange={dateRange} />
       <Suspense
         key={serializeDoctorSearch({ ...search, page: 1 })}
         fallback={<DoctorResultsSkeleton />}

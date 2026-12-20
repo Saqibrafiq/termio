@@ -1,16 +1,16 @@
 import { io } from 'next/cache';
 import { Temporal } from 'temporal-polyfill';
-import { listDateOptions, SEARCH_TIME_ZONE, SearchBar } from '@/features/doctors';
+import { getDateRange, SEARCH_TIME_ZONE, SearchBar } from '@/features/doctors';
 import { listSpecialties } from '@/features/doctors/server';
 import { Skeleton } from '@/shared/ui/skeleton';
 
-/** The hero search with today's date choices and the specialty list for the phone filters. */
+/** The hero search with the calendar's date range and the specialty list for the phone filters. */
 export async function DoctorSearchBar() {
-  // Date choices start today: never prerender past this point.
+  // The calendar starts today: never prerender past this point.
   await io();
-  const dateOptions = listDateOptions(Temporal.Now.instant(), SEARCH_TIME_ZONE);
+  const dateRange = getDateRange(Temporal.Now.instant(), SEARCH_TIME_ZONE);
   const specialties = await listSpecialties();
-  return <SearchBar dateOptions={dateOptions} specialties={specialties} />;
+  return <SearchBar dateRange={dateRange} specialties={specialties} />;
 }
 
 /** Same height as the search bar (and the phone filter pills), so nothing moves when it loads. */
