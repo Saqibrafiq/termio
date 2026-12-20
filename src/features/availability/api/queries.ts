@@ -7,6 +7,8 @@ import { getDatabase } from '@/shared/db/client';
 import type { InstantRange } from '@/shared/db/instant-range';
 import { appointments, availabilityRules, doctors, timeOffPeriods } from '@/shared/db/schema';
 import { generateSlots, type Slot, type WeeklyRule } from '../lib/generate-slots';
+import { getRulesInForce } from '../lib/opening-hours';
+import { getWeekRange, groupWeekSlots, type DaySlots } from '../lib/week-slots';
 
 /** Everything slot generation needs for one doctor. */
 type DoctorAvailability = {
@@ -103,6 +105,61 @@ export async function listDoctorSlots({
   const availability = (await loadAvailability([doctorId], from, to)).get(doctorId);
   if (!availability) return [];
   return generateSlots({ ...availability, doctorTimeZone: availability.timeZone, from, to, now });
+}
+
+/**
+ * One week (Monday to Sunday, doctor's time zone) of a doctor's bookable times for the slot
+ * picker, with booked times marked as taken. Times before the lead time or past the booking
+ * horizon are left out. Null for an unknown doctor.
+ */
+export async function listDoctorWeek({
+  doctorId,
+  weekStart,
+  now,
+}: {
+  doctorId: string;
+  weekStart: Temporal.PlainDate;
+  now: Temporal.Instant;
+}): Promise<{ timeZone: string; days: DaySlots[] } | null> {
+  const [doctor] = await getDatabase()
+    .select({ timeZone: doctors.timezone })
+    .from(doctors)
+    .where(eq(doctors.id, doctorId));
+  if (!doctor) return null;
+  const { from, to } = getWeekRange(weekStart, doctor.timeZone);
+  const availability = (await loadAvailability([doctorId], from, to)).get(doctorId);
+  if (!availability) return null;
+  const input = { ...availability, doctorTimeZone: availability.timeZone, from, to, now };
+  return {
+    timeZone: availability.timeZone,
+    days: groupWeekSlots({
+      weekStart,
+      timeZone: availability.timeZone,
+      candidates: generateSlots({ ...input, booked: [] }),
+      free: generateSlots(input),
+    }),
+  };
+}
+
+/** The weekly opening hours in force on a date, in the doctor's wall-clock time. */
+export async function listWeeklyRules({
+  doctorId,
+  date,
+}: {
+  doctorId: string;
+  date: Temporal.PlainDate;
+}): Promise<WeeklyRule[]> {
+  const rules = await getDatabase()
+    .select({
+      weekday: availabilityRules.weekday,
+      startLocal: availabilityRules.startLocal,
+      endLocal: availabilityRules.endLocal,
+      validFrom: availabilityRules.validFrom,
+      validUntil: availabilityRules.validUntil,
+    })
+    .from(availabilityRules)
+    .where(eq(availabilityRules.doctorId, doctorId));
+  return getRulesInForce(rules, date);
 }
 
 const SEARCH_STEP_DAYS = 7;

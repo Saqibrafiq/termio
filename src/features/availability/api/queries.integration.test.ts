@@ -9,7 +9,13 @@ import {
   user,
 } from '@/shared/db/schema';
 import { createTestDatabase, resetTestDatabase } from '@/shared/db/testing/test-database';
-import { countFreeSlots, findNextAvailableDays, listDoctorSlots } from './queries';
+import {
+  countFreeSlots,
+  findNextAvailableDays,
+  listDoctorSlots,
+  listDoctorWeek,
+  listWeeklyRules,
+} from './queries';
 
 const { database, close } = createTestDatabase({ maxConnections: 2 });
 
@@ -228,5 +234,56 @@ describe('countFreeSlots', () => {
 
   it('is zero for an empty range', async () => {
     expect(await countFreeSlots({ now, from: now, to: now })).toBe(0);
+  });
+});
+
+describe('listDoctorWeek', () => {
+  it('returns Monday to Sunday with booked times marked as taken', async () => {
+    const week = await listDoctorWeek({
+      doctorId: LENA,
+      weekStart: Temporal.PlainDate.from('2027-01-11'),
+      now,
+    });
+    expect(week?.timeZone).toBe(BERLIN);
+    expect(week?.days.map((day) => day.slots.length)).toEqual([3, 6, 6, 6, 6, 0, 0]);
+    const tuesday = week?.days[1]?.slots ?? [];
+    expect(tuesday.filter((slot) => slot.isTaken).map((slot) => slot.start)).toEqual([
+      berlin('2027-01-12T08:20').toString(),
+    ]);
+  });
+
+  it('returns null for an unknown doctor', async () => {
+    const week = await listDoctorWeek({
+      doctorId: '00000000-0000-4000-8000-000000000999',
+      weekStart: Temporal.PlainDate.from('2027-01-11'),
+      now,
+    });
+    expect(week).toBeNull();
+  });
+});
+
+describe('listWeeklyRules', () => {
+  it('returns the rules in force on the date', async () => {
+    await database.insert(availabilityRules).values({
+      doctorId: FELIX,
+      weekday: 1,
+      startLocal: '08:00',
+      endLocal: '12:00',
+      validFrom: '2026-01-01',
+      validUntil: '2026-12-31',
+    });
+    const rules = await listWeeklyRules({
+      doctorId: FELIX,
+      date: Temporal.PlainDate.from('2027-01-12'),
+    });
+    expect(rules).toEqual([
+      {
+        weekday: 4,
+        startLocal: '14:00:00',
+        endLocal: '16:00:00',
+        validFrom: '2026-01-01',
+        validUntil: null,
+      },
+    ]);
   });
 });
