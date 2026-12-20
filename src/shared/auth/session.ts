@@ -2,8 +2,8 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
-import { getAuth } from '../lib/auth';
-import { getHomePath, toSessionUser, type SessionUser, type UserRole } from '../lib/session-user';
+import { getAuth } from './auth';
+import { getHomePath, toSessionUser, type SessionUser, type UserRole } from './session-user';
 
 /** The signed-in user for this request, or null. Deduplicated per request. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {

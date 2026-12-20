@@ -31,3 +31,14 @@ export function mapDatabaseError(error: unknown): DatabaseErrorCode {
     typeof postgresError.constraint_name === 'string' ? postgresError.constraint_name : '';
   return codeByConstraint[constraint] ?? 'UNKNOWN';
 }
+
+const DEADLOCK_DETECTED = '40P01';
+
+/**
+ * True when Postgres aborted the statement to break a deadlock. Two concurrent bookings can
+ * wait on each other across the doctor and patient exclusion constraints; Postgres then
+ * aborts one. Nothing was written, so the statement can safely run again.
+ */
+export function isDeadlock(error: unknown): boolean {
+  return findPostgresError(error)?.code === DEADLOCK_DETECTED;
+}

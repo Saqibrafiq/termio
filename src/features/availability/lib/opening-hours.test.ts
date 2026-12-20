@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 import { describe, expect, it } from 'vitest';
-import type { WeeklyRule } from './generate-slots';
+import type { WeeklyRule } from '@/shared/lib/generate-slots';
 import { getRulesInForce, isOpenAt, summarizeOpeningHours } from './opening-hours';
 
 function rule(weekday: number, startLocal: string, endLocal: string, extra = {}): WeeklyRule {

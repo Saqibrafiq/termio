@@ -1,4 +1,4 @@
 import 'server-only';
 
-export { getSessionUser, requireRole } from './api/queries';
-export { getAuth } from './lib/auth';
+export { getAuth } from '@/shared/auth/auth';
+export { getSessionUser, requireRole } from '@/shared/auth/session';

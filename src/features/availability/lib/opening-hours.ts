@@ -1,5 +1,5 @@
 import { Temporal } from 'temporal-polyfill';
-import type { WeeklyRule } from './generate-slots';
+import type { WeeklyRule } from '@/shared/lib/generate-slots';
 
 /** One line of the opening hours card; no ranges means closed. */
 export type OpeningHoursRow = { label: string; weekdays: number[]; ranges: string[] };

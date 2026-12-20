@@ -5,7 +5,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/shared/ui/sheet';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
-import type { SessionUser } from '../lib/session-user';
+import type { SessionUser } from '@/shared/auth/session-user';
 import { SignOutButton } from './sign-out-button';
 import { ROLE_LABELS } from './user-menu';
 
