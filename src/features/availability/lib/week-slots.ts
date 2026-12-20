@@ -1,5 +1,5 @@
 import { Temporal } from 'temporal-polyfill';
-import type { Slot } from './generate-slots';
+import type { Slot } from '@/shared/lib/generate-slots';
 
 /** One time in the slot picker; taken times are shown but can't be chosen. */
 export type SlotChoice = { start: string; end: string; isTaken: boolean };

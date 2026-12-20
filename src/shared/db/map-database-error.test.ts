@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapDatabaseError } from './map-database-error';
+import { isDeadlock, mapDatabaseError } from './map-database-error';
 
 function exclusionViolation(constraint: string) {
   return Object.assign(new Error('conflicting key value violates exclusion constraint'), {
@@ -40,5 +40,18 @@ describe('mapDatabaseError', () => {
   it('returns UNKNOWN for values that are not errors', () => {
     expect(mapDatabaseError('boom')).toBe('UNKNOWN');
     expect(mapDatabaseError(undefined)).toBe('UNKNOWN');
+  });
+});
+
+describe('isDeadlock', () => {
+  it('recognises a deadlock, also when wrapped', () => {
+    const deadlock = Object.assign(new Error('deadlock detected'), { code: '40P01' });
+    expect(isDeadlock(deadlock)).toBe(true);
+    expect(isDeadlock(new Error('Failed query', { cause: deadlock }))).toBe(true);
+  });
+
+  it('ignores other errors', () => {
+    expect(isDeadlock(exclusionViolation('appointments_no_doctor_overlap'))).toBe(false);
+    expect(isDeadlock(new Error('boom'))).toBe(false);
   });
 });

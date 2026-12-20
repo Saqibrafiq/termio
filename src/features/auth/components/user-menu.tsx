@@ -14,7 +14,7 @@ import {
   MenuTrigger,
 } from '@/shared/ui/menu';
 import { signOutAction } from '../api/actions';
-import type { SessionUser } from '../lib/session-user';
+import type { SessionUser } from '@/shared/auth/session-user';
 
 export const ROLE_LABELS = { patient: 'Patient', doctor: 'Doctor' } as const;
 

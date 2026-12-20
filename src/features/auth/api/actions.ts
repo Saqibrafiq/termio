@@ -4,9 +4,9 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { actionFailure, type ActionResult } from '@/shared/lib/action-result';
-import { getAuth } from '../lib/auth';
-import { getHomePath } from '../lib/session-user';
-import { getSessionUser } from './queries';
+import { getAuth } from '@/shared/auth/auth';
+import { getHomePath } from '@/shared/auth/session-user';
+import { getSessionUser } from '@/shared/auth/session';
 
 /**
  * Signs in as a fresh demo patient. A visitor who already is a demo patient keeps theirs,

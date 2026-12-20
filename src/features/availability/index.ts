@@ -3,7 +3,7 @@ export {
   type GenerateSlotsInput,
   type Slot,
   type WeeklyRule,
-} from './lib/generate-slots';
+} from '@/shared/lib/generate-slots';
 export { OpeningHoursCard } from './components/opening-hours-card';
 export {
   getRulesInForce,

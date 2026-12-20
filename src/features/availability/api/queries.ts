@@ -1,23 +1,13 @@
 import 'server-only';
-import { and, eq, inArray, sql } from 'drizzle-orm';
-import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import { eq } from 'drizzle-orm';
 import { Temporal } from 'temporal-polyfill';
 import { getLatestBookableStart } from '@/shared/config/policies';
 import { getDatabase } from '@/shared/db/client';
-import type { InstantRange } from '@/shared/db/instant-range';
-import { appointments, availabilityRules, doctors, timeOffPeriods } from '@/shared/db/schema';
-import { generateSlots, type Slot, type WeeklyRule } from '../lib/generate-slots';
+import { loadAvailability } from '@/shared/db/load-availability';
+import { availabilityRules, doctors } from '@/shared/db/schema';
+import { generateSlots, type Slot, type WeeklyRule } from '@/shared/lib/generate-slots';
 import { getRulesInForce } from '../lib/opening-hours';
 import { getWeekRange, groupWeekSlots, type DaySlots } from '../lib/week-slots';
-
-/** Everything slot generation needs for one doctor. */
-type DoctorAvailability = {
-  timeZone: string;
-  slotMinutes: number;
-  rules: WeeklyRule[];
-  timeOff: InstantRange[];
-  booked: InstantRange[];
-};
 
 /** The first day with free slots, in the doctor's time zone, and all free slots on it. */
 export type NextAvailableDay = {
@@ -25,70 +15,6 @@ export type NextAvailableDay = {
   date: string;
   slots: Slot[];
 };
-
-function overlapsRange(column: AnyPgColumn, from: Temporal.Instant, to: Temporal.Instant) {
-  return sql`${column} && tstzrange(${from.toString()}::timestamptz, ${to.toString()}::timestamptz, '[)')`;
-}
-
-/** Loads rules, time off and booked appointments for several doctors in three queries. */
-async function loadAvailability(
-  doctorIds: readonly string[],
-  from: Temporal.Instant,
-  to: Temporal.Instant,
-): Promise<Map<string, DoctorAvailability>> {
-  const result = new Map<string, DoctorAvailability>();
-  if (doctorIds.length === 0) return result;
-  const database = getDatabase();
-  const ids = [...doctorIds];
-
-  const [doctorRows, ruleRows, timeOffRows, bookedRows] = await Promise.all([
-    database
-      .select({ id: doctors.id, timeZone: doctors.timezone, slotMinutes: doctors.slotMinutes })
-      .from(doctors)
-      .where(inArray(doctors.id, ids)),
-    database
-      .select({
-        doctorId: availabilityRules.doctorId,
-        weekday: availabilityRules.weekday,
-        startLocal: availabilityRules.startLocal,
-        endLocal: availabilityRules.endLocal,
-        validFrom: availabilityRules.validFrom,
-        validUntil: availabilityRules.validUntil,
-      })
-      .from(availabilityRules)
-      .where(inArray(availabilityRules.doctorId, ids)),
-    database
-      .select({ doctorId: timeOffPeriods.doctorId, period: timeOffPeriods.period })
-      .from(timeOffPeriods)
-      .where(
-        and(inArray(timeOffPeriods.doctorId, ids), overlapsRange(timeOffPeriods.period, from, to)),
-      ),
-    database
-      .select({ doctorId: appointments.doctorId, period: appointments.period })
-      .from(appointments)
-      .where(
-        and(
-          inArray(appointments.doctorId, ids),
-          eq(appointments.status, 'booked'),
-          overlapsRange(appointments.period, from, to),
-        ),
-      ),
-  ]);
-
-  for (const doctor of doctorRows) {
-    result.set(doctor.id, {
-      timeZone: doctor.timeZone,
-      slotMinutes: doctor.slotMinutes,
-      rules: [],
-      timeOff: [],
-      booked: [],
-    });
-  }
-  for (const { doctorId, ...rule } of ruleRows) result.get(doctorId)?.rules.push(rule);
-  for (const row of timeOffRows) result.get(row.doctorId)?.timeOff.push(row.period);
-  for (const row of bookedRows) result.get(row.doctorId)?.booked.push(row.period);
-  return result;
-}
 
 /** Free, bookable slots of one doctor in [from, to). Empty for an unknown doctor. */
 export async function listDoctorSlots({
