@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { AccountSheet, UserMenu } from '@/features/auth';
 import { getSessionUser } from '@/features/auth/server';
 import { cn } from '@/shared/lib/cn';
 import { Avatar } from '@/shared/ui/avatar';
 import { Logo } from '@/shared/ui/logo';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
-import { MainNavigation } from './main-navigation';
+import { MainNavigation, MainNavigationLinks } from './main-navigation';
 import { getNavigationItems } from './navigation';
 
 async function SessionNavigation() {
@@ -48,23 +48,44 @@ async function AccountControls() {
   );
 }
 
-/** Logo, main navigation and account controls, on the green hero. */
-export function AppHeader() {
+export type AppHeaderProps = {
+  /** On phones, a page title in place of the logo (for example "Doctor profile"). */
+  mobileTitle?: string;
+  /** On phones, a back button shown before the title. */
+  mobileBack?: ReactNode;
+};
+
+/**
+ * Logo, main navigation and account controls, on the green hero. Pages deeper in a flow can
+ * swap the logo for a back button and a title on phones; the tab bar still offers the account.
+ */
+export function AppHeader({ mobileTitle, mobileBack }: AppHeaderProps) {
+  const hasMobileTitle = mobileTitle !== undefined;
   return (
     <header className="flex items-center justify-between gap-4 py-4 sm:py-5">
-      <Link href="/" className="rounded-sm focus-visible:outline-on-hero">
+      {hasMobileTitle && <div className="size-11 md:hidden">{mobileBack}</div>}
+      <Link
+        href="/"
+        className={cn(
+          'rounded-sm focus-visible:outline-on-hero',
+          hasMobileTitle && 'max-md:hidden',
+        )}
+      >
         <Logo variant="on-hero" />
       </Link>
-      <Suspense fallback={<MainNavigation items={getNavigationItems(null)} />}>
+      {hasMobileTitle && <p className="font-medium text-on-hero md:hidden">{mobileTitle}</p>}
+      <Suspense fallback={<MainNavigationLinks items={getNavigationItems(null)} pathname={null} />}>
         <SessionNavigation />
       </Suspense>
       <div className="flex items-center gap-3">
         <ThemeToggle variant="on-hero" />
-        <Suspense
-          fallback={<div aria-hidden className="size-11 rounded-full bg-on-hero/10 md:w-48" />}
-        >
-          <AccountControls />
-        </Suspense>
+        <div className={cn('contents', hasMobileTitle && 'max-md:hidden')}>
+          <Suspense
+            fallback={<div aria-hidden className="size-11 rounded-full bg-on-hero/10 md:w-48" />}
+          >
+            <AccountControls />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

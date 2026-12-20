@@ -1,3 +1,9 @@
 import 'server-only';
 
-export { listDoctors, listSpecialties, type Specialty } from './api/queries';
+export {
+  getDoctorBySlug,
+  listDoctors,
+  listSpecialties,
+  type DoctorProfile,
+  type Specialty,
+} from './api/queries';

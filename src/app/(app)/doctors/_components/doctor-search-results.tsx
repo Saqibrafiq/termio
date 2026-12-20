@@ -14,6 +14,7 @@ import {
   loadDoctorSearch,
   NoDoctorsFound,
   rankDoctors,
+  RememberSearch,
   SEARCH_TIME_ZONE,
   serializeDoctorSearch,
   SortControl,
@@ -126,6 +127,7 @@ export async function DoctorSearchResults({
   const dateRange = getDateRange(Temporal.Now.instant(), SEARCH_TIME_ZONE);
   return (
     <div className="grid gap-8">
+      <RememberSearch />
       <FilterBar dateRange={dateRange} />
       <Suspense
         key={serializeDoctorSearch({ ...search, page: 1 })}

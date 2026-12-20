@@ -1,4 +1,5 @@
 import 'server-only';
+import { cacheLife, cacheTag } from 'next/cache';
 import { and, arrayContains, arrayOverlaps, asc, eq, ilike, or, type SQL } from 'drizzle-orm';
 import { getDatabase } from '@/shared/db/client';
 import { doctors, specialties } from '@/shared/db/schema';
@@ -68,4 +69,60 @@ export async function listDoctors(filters: DoctorFilters): Promise<DoctorSummary
     // "Hauptstraße 41, 91054 Erlangen" → "Hauptstraße 41"; the card adds the city.
     street: address.split(',')[0]?.trim() ?? address,
   }));
+}
+
+/** Everything the profile page shows about a doctor. */
+export type DoctorProfile = {
+  id: string;
+  slug: string;
+  displayName: string;
+  specialty: Specialty;
+  bio: string;
+  languages: string[];
+  city: string;
+  address: string;
+  insurance: string[];
+  slotMinutes: number;
+  timeZone: string;
+  practiceName: string;
+  accessNote: string | null;
+  focusTags: string[];
+  isAcceptingNewPatients: boolean;
+};
+
+/**
+ * A doctor's profile, cached until the doctor changes it (tag `doctor:<id>`). Null when no
+ * doctor has the slug.
+ */
+export async function getDoctorBySlug(slug: string): Promise<DoctorProfile | null> {
+  'use cache';
+  const [row] = await getDatabase()
+    .select({
+      id: doctors.id,
+      slug: doctors.slug,
+      displayName: doctors.displayName,
+      specialtySlug: specialties.slug,
+      specialtyName: specialties.name,
+      bio: doctors.bio,
+      languages: doctors.languages,
+      city: doctors.city,
+      address: doctors.address,
+      insurance: doctors.insurance,
+      slotMinutes: doctors.slotMinutes,
+      timeZone: doctors.timezone,
+      practiceName: doctors.practiceName,
+      accessNote: doctors.accessNote,
+      focusTags: doctors.focusTags,
+      isAcceptingNewPatients: doctors.acceptingNewPatients,
+    })
+    .from(doctors)
+    .innerJoin(specialties, eq(doctors.specialtyId, specialties.id))
+    .where(eq(doctors.slug, slug));
+  if (!row) {
+    cacheLife('minutes');
+    return null;
+  }
+  cacheTag(`doctor:${row.id}`);
+  const { specialtySlug, specialtyName, ...doctor } = row;
+  return { ...doctor, specialty: { slug: specialtySlug, name: specialtyName } };
 }
