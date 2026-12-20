@@ -8,9 +8,10 @@ import { SessionTabBar } from './_components/session-tab-bar';
 
 /**
  * Shell for app pages: demo notice, the page (which starts with its own hero), and the phone
- * tab bar. NuqsAdapter lets client filters read and write the URL search params.
+ * tab bar, plus the `@modal` slot (booking over the profile). NuqsAdapter lets client filters
+ * read and write the URL search params.
  */
-export default function AppLayout({ children }: LayoutProps<'/'>) {
+export default function AppLayout({ children, modal }: LayoutProps<'/'>) {
   return (
     <NuqsAdapter>
       <DemoBanner />
@@ -19,6 +20,8 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
         {children}
         <AppFooter />
       </div>
+      {/* Its own boundary, so a slot page never blocks instant navigation to the page below. */}
+      <Suspense fallback={null}>{modal}</Suspense>
       <Suspense
         fallback={<BottomTabBarView items={getNavigationItems(null)} user={null} pathname={null} />}
       >

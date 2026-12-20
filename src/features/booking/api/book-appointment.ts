@@ -8,24 +8,14 @@ import { getDatabase } from '@/shared/db/client';
 import { loadAvailability } from '@/shared/db/load-availability';
 import { isDeadlock, mapDatabaseError } from '@/shared/db/map-database-error';
 import { appointments, doctors } from '@/shared/db/schema';
-import { actionFailure, type ActionFailure, type ActionResult } from '@/shared/lib/action-result';
+import { actionFailure } from '@/shared/lib/action-result';
 import { generateSlots, type Slot } from '@/shared/lib/generate-slots';
+import type {
+  BookAppointmentResult,
+  SlotOption,
+  SlotTakenFailure,
+} from '../lib/book-appointment-result';
 import { bookAppointmentSchema } from '../lib/book-appointment-schema';
-
-/** A time the patient can pick instead, as ISO instants (results cross to the client). */
-export type SlotOption = { start: string; end: string };
-
-export type BookedAppointment = {
-  id: string;
-  doctorId: string;
-  start: string;
-  end: string;
-};
-
-/** `SLOT_TAKEN` comes with the closest free times, so the patient can pick one in one click. */
-export type SlotTakenFailure = ActionFailure & { code: 'SLOT_TAKEN'; alternatives: SlotOption[] };
-
-export type BookAppointmentResult = ActionResult<BookedAppointment> | SlotTakenFailure;
 
 /** How many alternatives a `SLOT_TAKEN` result offers. */
 const ALTERNATIVE_COUNT = 3;

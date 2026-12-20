@@ -54,7 +54,7 @@ test('a patient who opens the doctor portal is sent back to the search', async (
 
 test('a signed-out visitor who opens the doctor portal is sent to the login', async ({ page }) => {
   await page.goto('/doctor');
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL('/login?returnTo=%2Fdoctor');
 });
 
 test('signing out ends the session', async ({ page, isMobile }) => {
@@ -63,7 +63,7 @@ test('signing out ends the session', async ({ page, isMobile }) => {
   await signOut(page, isMobile);
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/doctor');
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL('/login?returnTo=%2Fdoctor');
 });
 
 test('the account menu shows who is signed in', async ({ page, isMobile }) => {

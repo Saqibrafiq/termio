@@ -7,7 +7,12 @@ import * as m from 'motion/react-m';
 import { useId } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { cn } from '@/shared/lib/cn';
-import { formatLongDate, formatMonthYear, formatTime } from '@/shared/lib/format-date-time';
+import {
+  formatLongDate,
+  formatMonthYear,
+  formatTime,
+  formatTimeZoneCity,
+} from '@/shared/lib/format-date-time';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { IconButton } from '@/shared/ui/icon-button';
@@ -47,11 +52,6 @@ function formatWeekday(isoDate: string): string {
   return new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(
     new Date(`${isoDate}T12:00:00Z`),
   );
-}
-
-/** `Europe/Berlin` → "Berlin". */
-function getZoneCity(timeZone: string): string {
-  return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
 }
 
 function countFreeTimes(day: SlotPickerDay): number {
@@ -287,7 +287,7 @@ export function SlotPicker({
 
       <p className="flex items-center gap-1.5 text-xs text-muted-fg">
         <Clock aria-hidden strokeWidth={1.75} className="size-4" />
-        Times shown in {getZoneCity(timeZone)} time
+        Times shown in {formatTimeZoneCity(timeZone)} time
       </p>
     </div>
   );

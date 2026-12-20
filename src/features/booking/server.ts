@@ -6,4 +6,4 @@ export type {
   BookedAppointment,
   SlotOption,
   SlotTakenFailure,
-} from './api/book-appointment';
+} from './lib/book-appointment-result';

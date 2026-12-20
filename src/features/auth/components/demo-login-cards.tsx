@@ -13,7 +13,7 @@ type RoleCardProps = {
   personName: string;
   description: string;
   icon: LucideIcon;
-  action: () => Promise<ActionResult<never>>;
+  action: (formData: FormData) => Promise<ActionResult<never>>;
   /** The recommended role gets the brand border and a filled icon and arrow. */
   isHighlighted?: boolean;
 };
@@ -26,8 +26,13 @@ function RoleCard({
   action,
   isHighlighted = false,
 }: RoleCardProps) {
-  const [state, formAction, isPending] = useActionState<ActionResult<never> | null>(
-    () => action(),
+  const [state, formAction, isPending] = useActionState<ActionResult<never> | null, FormData>(
+    (_previous, formData) => {
+      // Read at submit time, so it works even before the page has fully streamed in.
+      const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+      if (returnTo) formData.set('returnTo', returnTo);
+      return action(formData);
+    },
     null,
   );
 
@@ -82,7 +87,10 @@ function RoleCard({
   );
 }
 
-/** The two demo entry points on /login. Neither asks for a password. */
+/**
+ * The two demo entry points on /login. Neither asks for a password. `?returnTo=` brings a
+ * patient back to where they were, such as a booking.
+ */
 export function DemoLoginCards() {
   return (
     <div className="grid gap-4 sm:gap-5">

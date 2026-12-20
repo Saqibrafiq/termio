@@ -47,3 +47,18 @@ export function formatMonthYear(isoYearMonth: string): string {
     calendarDateToDate(`${isoYearMonth}-01`),
   );
 }
+
+/** `2027-01-12` → "Tuesday, 12 January 2027", for confirmations. */
+export function formatFullDate(isoDate: string): string {
+  return getFormatter('UTC', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(calendarDateToDate(isoDate));
+}
+
+/** `Europe/Berlin` → "Berlin", for labels such as "Times shown in Berlin time". */
+export function formatTimeZoneCity(timeZone: string): string {
+  return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
+}
