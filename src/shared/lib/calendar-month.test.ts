@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill';
 import { describe, expect, it } from 'vitest';
-import { clampDate, getKeyTargetDate, getMonthWeeks } from './calendar-month';
+import { clampDate, getKeyTargetDate, getMonthWeeks, getWeekStart } from './calendar-month';
 
 const day = (iso: string) => Temporal.PlainDate.from(iso);
 
@@ -62,5 +62,13 @@ describe('clampDate', () => {
     expect(clampDate(day('2027-01-05'), min, max)).toEqual(min);
     expect(clampDate(day('2027-01-25'), min, max)).toEqual(max);
     expect(clampDate(day('2027-01-12'), min, max).toString()).toBe('2027-01-12');
+  });
+});
+
+describe('getWeekStart', () => {
+  it('returns the Monday of the week', () => {
+    expect(getWeekStart(day('2027-01-14')).toString()).toBe('2027-01-11');
+    expect(getWeekStart(day('2027-01-11')).toString()).toBe('2027-01-11');
+    expect(getWeekStart(day('2027-01-17')).toString()).toBe('2027-01-11');
   });
 });

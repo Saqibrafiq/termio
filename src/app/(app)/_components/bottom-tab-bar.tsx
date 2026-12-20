@@ -30,15 +30,19 @@ function TabIcon({ icon: Icon, isActive }: { icon: LucideIcon; isActive: boolean
   );
 }
 
+type BottomTabBarProps = { items: NavigationItem[]; user: SessionUser | null };
+
 /** Fixed tab bar on phones, as in the mobile designs. */
-export function BottomTabBar({
+export function BottomTabBar(props: BottomTabBarProps) {
+  return <BottomTabBarView {...props} pathname={usePathname()} />;
+}
+
+/** The tab bar with a given active path; loading fallbacks pass null (see MainNavigationLinks). */
+export function BottomTabBarView({
   items,
   user,
-}: {
-  items: NavigationItem[];
-  user: SessionUser | null;
-}) {
-  const pathname = usePathname();
+  pathname,
+}: BottomTabBarProps & { pathname: string | null }) {
   const isLoginActive = pathname === '/login';
 
   return (
@@ -48,7 +52,7 @@ export function BottomTabBar({
     >
       <ul className="mx-auto flex max-w-md">
         {items.map((item) => {
-          const isActive = isActivePath(pathname, item.href);
+          const isActive = pathname !== null && isActivePath(pathname, item.href);
           return (
             <li key={item.href} className="flex flex-1">
               <Link
