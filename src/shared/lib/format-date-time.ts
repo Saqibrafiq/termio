@@ -40,3 +40,10 @@ export function formatTime(instant: Temporal.Instant, timeZone: string): string 
     new Date(instant.epochMilliseconds),
   );
 }
+
+/** `2027-01` → "January 2027", for calendar headings. */
+export function formatMonthYear(isoYearMonth: string): string {
+  return getFormatter('UTC', { month: 'long', year: 'numeric' }).format(
+    calendarDateToDate(`${isoYearMonth}-01`),
+  );
+}

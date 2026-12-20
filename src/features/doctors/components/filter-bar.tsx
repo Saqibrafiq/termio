@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
 import {
@@ -12,9 +12,10 @@ import {
   MenuRadioItem,
   MenuTrigger,
 } from '@/shared/ui/menu';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { Switch } from '@/shared/ui/switch';
 import { CLEARED_FILTERS, useDoctorSearch } from '../hooks/use-doctor-search';
-import { getDateLabel, type DateOption } from '../lib/date-options';
+import { getDateLabel, type DateRange } from '../lib/date-options';
 import { countActiveFilters } from '../lib/search-params';
 import {
   CITIES,
@@ -23,43 +24,79 @@ import {
   LANGUAGES,
   type LanguageCode,
 } from '../lib/search-options';
+import { DatePicker } from './date-picker';
 
 /** Menu value for "no filter"; Base UI radio groups need a non-null value. */
 const ANY = 'any';
+
+function getPillClasses(isActive: boolean) {
+  return cn(
+    'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm whitespace-nowrap',
+    'transition-[background-color,border-color,color] duration-(--duration-fast) ease-(--ease-out)',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+    isActive
+      ? 'border-brand-500 bg-brand-50 text-brand-700'
+      : 'border-border bg-surface-raised text-fg hover:border-brand-500',
+  );
+}
+
+function PillText({ label, value, isActive }: { label: string; value: string; isActive: boolean }) {
+  return (
+    <>
+      <span className={isActive ? undefined : 'text-muted-fg'}>{label}</span>{' '}
+      <span className="font-medium">{value}</span>
+      <ChevronDown aria-hidden strokeWidth={2} className="size-4 text-current opacity-70" />
+    </>
+  );
+}
 
 function FilterPill({
   label,
   value,
   isActive,
-  contentClassName,
   children,
 }: {
   label: string;
   value: string;
   isActive: boolean;
-  contentClassName?: string;
   children: ReactNode;
 }) {
   return (
     <Menu>
-      <MenuTrigger
-        className={cn(
-          'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm whitespace-nowrap',
-          'transition-[background-color,border-color,color] duration-(--duration-fast) ease-(--ease-out)',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-          isActive
-            ? 'border-brand-500 bg-brand-50 text-brand-700'
-            : 'border-border bg-surface-raised text-fg hover:border-brand-500',
-        )}
-      >
-        <span className={isActive ? undefined : 'text-muted-fg'}>{label}</span>{' '}
-        <span className="font-medium">{value}</span>
-        <ChevronDown aria-hidden strokeWidth={2} className="size-4 text-current opacity-70" />
+      <MenuTrigger className={getPillClasses(isActive)}>
+        <PillText label={label} value={value} isActive={isActive} />
       </MenuTrigger>
-      <MenuContent align="start" className={contentClassName}>
-        {children}
-      </MenuContent>
+      <MenuContent align="start">{children}</MenuContent>
     </Menu>
+  );
+}
+
+/** The Date pill opens quick choices and a calendar; a choice applies at once. */
+function DatePill({ range }: { range: DateRange }) {
+  const { search, updateSearch } = useDoctorSearch();
+  const [isOpen, setIsOpen] = useState(false);
+  const isActive = search.date !== null;
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger className={getPillClasses(isActive)}>
+        <PillText
+          label="Date"
+          value={search.date === null ? 'Any' : getDateLabel(search.date, range.today)}
+          isActive={isActive}
+        />
+      </PopoverTrigger>
+      <PopoverContent aria-label="Choose a date" className="w-88">
+        <DatePicker
+          value={search.date ?? ''}
+          range={range}
+          onValueChange={(value) => {
+            updateSearch({ date: value === '' ? null : value });
+            setIsOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -71,7 +108,7 @@ function summarizeLanguages(codes: readonly string[]): string {
 }
 
 /** Desktop filters under the results heading. Each change applies at once and is undoable with Back. */
-export function FilterBar({ dateOptions }: { dateOptions: readonly DateOption[] }) {
+export function FilterBar({ dateRange }: { dateRange: DateRange }) {
   const { search, updateSearch } = useDoctorSearch();
 
   function toggleLanguage(code: LanguageCode, isChecked: boolean) {
@@ -135,24 +172,7 @@ export function FilterBar({ dateOptions }: { dateOptions: readonly DateOption[] 
         </MenuRadioGroup>
       </FilterPill>
 
-      <FilterPill
-        label="Date"
-        value={search.date === null ? 'Any' : getDateLabel(search.date, dateOptions)}
-        isActive={search.date !== null}
-        contentClassName="max-h-80 overflow-y-auto"
-      >
-        <MenuRadioGroup
-          value={search.date ?? ANY}
-          onValueChange={(value: string) => updateSearch({ date: value === ANY ? null : value })}
-        >
-          <MenuRadioItem value={ANY}>Any date</MenuRadioItem>
-          {dateOptions.map((option) => (
-            <MenuRadioItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </FilterPill>
+      <DatePill range={dateRange} />
 
       <div className="ml-auto flex items-center gap-4">
         <Switch

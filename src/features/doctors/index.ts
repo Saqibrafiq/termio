@@ -6,7 +6,7 @@ export { NoDoctorsFound } from './components/no-doctors-found';
 export { SearchBar } from './components/search-bar';
 export { SortControl } from './components/sort-control';
 export { SpecialtyChips } from './components/specialty-chips';
-export { listDateOptions, type DateOption } from './lib/date-options';
+export { getDateRange, type DateRange } from './lib/date-options';
 export {
   rankDoctors,
   type DoctorSearchResult,

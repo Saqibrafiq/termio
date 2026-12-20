@@ -1,27 +1,27 @@
 'use client';
 
 import { ArrowRight, CalendarDays, MapPin, Search } from 'lucide-react';
-import type { FormEvent, ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { useDoctorSearch } from '../hooks/use-doctor-search';
-import type { DateOption } from '../lib/date-options';
-import { CITIES } from '../lib/search-options';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import type { Specialty } from '../api/queries';
+import { useDoctorSearch } from '../hooks/use-doctor-search';
+import { getDateLabel, type DateRange } from '../lib/date-options';
+import { CITIES } from '../lib/search-options';
+import { ANY_TIME, getWhenValue, parseWhenValue, THIS_WEEK } from '../lib/when-value';
+import { DatePicker } from './date-picker';
 import { MobileFilters } from './mobile-filters';
 
-/** "When" choices on top of the plain dates: no time filter, or this week. */
-export const ANY_TIME = '';
-export const THIS_WEEK = 'this-week';
-
-export function getWhenValue(search: { date: string | null; thisWeek: boolean }): string {
-  if (search.date !== null) return search.date;
-  return search.thisWeek ? THIS_WEEK : ANY_TIME;
+export function getWhenLabel(value: string, today: string): string {
+  if (value === ANY_TIME) return 'Any date';
+  if (value === THIS_WEEK) return 'This week';
+  return getDateLabel(value, today);
 }
 
-export function parseWhenValue(value: string): { date: string | null; thisWeek: boolean } {
-  if (value === THIS_WEEK) return { date: null, thisWeek: true };
-  return { date: value === ANY_TIME ? null : value, thisWeek: false };
-}
+const segmentClasses = cn(
+  'flex min-w-0 flex-1 items-center gap-3 rounded-full px-4 py-2',
+  '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-brand-700',
+);
 
 function Segment({
   icon,
@@ -39,9 +39,8 @@ function Segment({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-1 items-center gap-3 rounded-full px-4 py-2',
+        segmentClasses,
         'focus-within:outline-2 focus-within:outline-brand-600',
-        '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-brand-700',
         className,
       )}
     >
@@ -56,6 +55,45 @@ function Segment({
   );
 }
 
+/**
+ * "When": a button that opens quick choices and a calendar. The choice waits in a hidden field
+ * for the Search button, like the other segments.
+ */
+function WhenSegment({ initialValue, range }: { initialValue: string; range: DateRange }) {
+  const [value, setValue] = useState(initialValue);
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <input type="hidden" name="date" value={value} />
+      <PopoverTrigger
+        className={cn(
+          segmentClasses,
+          'cursor-pointer text-left hover:bg-surface-2 max-md:hidden',
+          'focus-visible:outline-2 focus-visible:outline-brand-600 data-popup-open:bg-surface-2',
+        )}
+      >
+        <CalendarDays aria-hidden strokeWidth={1.75} />
+        <span className="grid min-w-0 flex-1">
+          <span className="text-xs font-medium text-fg">When</span>{' '}
+          <span className="truncate text-base text-fg">{getWhenLabel(value, range.today)}</span>
+        </span>
+      </PopoverTrigger>
+      <PopoverContent aria-label="Choose a date" align="end" sideOffset={12} className="w-88">
+        <DatePicker
+          value={value}
+          range={range}
+          includeThisWeek
+          onValueChange={(next) => {
+            setValue(next);
+            setIsOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 const fieldClasses =
   'w-full min-w-0 truncate bg-transparent text-base text-fg outline-none placeholder:text-muted-fg';
 
@@ -65,10 +103,10 @@ const fieldClasses =
  * into the filter sheet.
  */
 export function SearchBar({
-  dateOptions,
+  dateRange,
   specialties,
 }: {
-  dateOptions: readonly DateOption[];
+  dateRange: DateRange;
   specialties: readonly Specialty[];
 }) {
   const { search, updateSearch } = useDoctorSearch();
@@ -135,27 +173,7 @@ export function SearchBar({
           </select>
         </Segment>
         <span aria-hidden className="h-10 w-px bg-border max-md:hidden" />
-        <Segment
-          icon={<CalendarDays strokeWidth={1.75} />}
-          label="When"
-          htmlFor="doctor-search-when"
-          className="max-md:hidden"
-        >
-          <select
-            id="doctor-search-when"
-            name="date"
-            defaultValue={getWhenValue(search)}
-            className={cn(fieldClasses, 'cursor-pointer appearance-none')}
-          >
-            <option value={ANY_TIME}>Any date</option>
-            <option value={THIS_WEEK}>This week</option>
-            {dateOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </Segment>
+        <WhenSegment initialValue={getWhenValue(search)} range={dateRange} />
         <button
           type="submit"
           className={cn(
@@ -170,7 +188,7 @@ export function SearchBar({
           <span className="max-md:sr-only">Search</span>
         </button>
       </form>
-      <MobileFilters dateOptions={dateOptions} specialties={specialties} />
+      <MobileFilters dateRange={dateRange} specialties={specialties} />
     </search>
   );
 }

@@ -39,6 +39,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The design screenshots and agent instruction files are no longer published; conventions moved to CONTRIBUTING.md.
 - The green hero (search, login and header) now matches the design in both themes: a lighter top, a wider green glow and softer glows in dark mode.
+- Choosing a date in the search is now a month calendar with quick choices (Any date, Today, Tomorrow, and This week in the hero) instead of a list of dates, in the hero search, the Date filter and the phone filters sheet. Any day up to the 60-day booking horizon can be picked, also with the keyboard.
+- The phone bottom sheet can be swiped down to close again, and the loading results no longer trip an accessibility check.
 
 ### Removed
 
