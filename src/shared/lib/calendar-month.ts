@@ -75,3 +75,8 @@ export function clampDate(
   if (Temporal.PlainDate.compare(date, max) > 0) return max;
   return date;
 }
+
+/** The Monday of the week a date falls in. */
+export function getWeekStart(date: Temporal.PlainDate): Temporal.PlainDate {
+  return date.subtract({ days: date.dayOfWeek - 1 });
+}

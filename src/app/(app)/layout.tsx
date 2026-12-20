@@ -1,7 +1,7 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Suspense } from 'react';
 import { AppFooter } from './_components/app-footer';
-import { BottomTabBar } from './_components/bottom-tab-bar';
+import { BottomTabBarView } from './_components/bottom-tab-bar';
 import { DemoBanner } from './_components/demo-banner';
 import { getNavigationItems } from './_components/navigation';
 import { SessionTabBar } from './_components/session-tab-bar';
@@ -19,7 +19,9 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
         {children}
         <AppFooter />
       </div>
-      <Suspense fallback={<BottomTabBar items={getNavigationItems(null)} user={null} />}>
+      <Suspense
+        fallback={<BottomTabBarView items={getNavigationItems(null)} user={null} pathname={null} />}
+      >
         <SessionTabBar />
       </Suspense>
     </NuqsAdapter>

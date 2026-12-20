@@ -1,6 +1,5 @@
 import {
   createLoader,
-  createParser,
   createSerializer,
   parseAsArrayOf,
   parseAsBoolean,
@@ -9,15 +8,8 @@ import {
   parseAsStringLiteral,
   type inferParserType,
 } from 'nuqs/server';
+import { parseAsPlainDate } from '@/shared/lib/url-parsers';
 import { CITIES, INSURANCE_VALUES, LANGUAGE_CODES, SORT_ORDERS } from './search-options';
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-/** `2027-01-12`. Kept as a string so the client bundle doesn't need Temporal. */
-const parseAsPlainDate = createParser({
-  parse: (value) => (ISO_DATE.test(value) ? value : null),
-  serialize: (value: string) => value,
-});
 
 /**
  * The doctor search lives in the URL, so results are shareable and the back button works:
