@@ -2,7 +2,8 @@ import 'server-only';
 import { Temporal } from 'temporal-polyfill';
 import { getHomePath } from '@/features/auth';
 import { getSessionUser } from '@/features/auth/server';
-import { loadSlotPickerParams, type BookingPageContentProps } from '@/features/booking';
+import { type BookingPageContentProps } from '@/features/booking';
+import { loadSlotPickerParams } from '@/shared/lib/slot-picker-params';
 import { getDoctorProfileHref } from '@/features/doctors';
 import { getDoctorBySlug } from '@/features/doctors/server';
 

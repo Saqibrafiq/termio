@@ -2,6 +2,7 @@ import { CalendarDays, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { io } from 'next/cache';
 import Link from 'next/link';
+import type { SearchParams } from 'nuqs/server';
 import { cache, Suspense } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import {
@@ -10,6 +11,7 @@ import {
   describeAppointmentLists,
   FindAnotherDoctorCard,
   GoodToKnowCard,
+  loadRescheduleParams,
 } from '@/features/appointments';
 import { countFreeSlots } from '@/features/availability/server';
 import { getCalendarWeek, SEARCH_TIME_ZONE } from '@/features/doctors';
@@ -19,6 +21,7 @@ import { buttonVariants } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { AppHero } from '../_components/app-hero';
 import { loadAppointmentLists } from './_lib/load-appointment-lists';
+import { loadRescheduleWeek } from './_lib/load-reschedule-week';
 
 export const metadata: Metadata = { title: 'My appointments' };
 
@@ -74,11 +77,18 @@ function Sidebar() {
   );
 }
 
-async function Appointments() {
+async function Appointments({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const lists = await loadAppointmentLists();
+  const rescheduleWeek = await loadRescheduleWeek({
+    params: loadRescheduleParams(await searchParams),
+    upcoming: lists.upcoming,
+  });
+  const today = Temporal.Now.zonedDateTimeISO(SEARCH_TIME_ZONE).toPlainDate().toString();
   return (
     <AppointmentLists
       lists={lists}
+      today={today}
+      rescheduleWeek={rescheduleWeek}
       timeZoneCity={formatTimeZoneCity(SEARCH_TIME_ZONE)}
       aside={<Sidebar />}
     />
@@ -86,7 +96,7 @@ async function Appointments() {
 }
 
 /** The patient's appointments: hero with a summary, tabs with cards, rules in the sidebar. */
-export default function AppointmentsPage() {
+export default function AppointmentsPage({ searchParams }: PageProps<'/appointments'>) {
   return (
     <>
       <AppHero>
@@ -117,7 +127,7 @@ export default function AppointmentsPage() {
       </AppHero>
       <main id="main" className="mx-auto w-full max-w-300 px-5 py-8 sm:px-8 sm:py-12">
         <Suspense fallback={<AppointmentListsSkeleton aside={<Sidebar />} />}>
-          <Appointments />
+          <Appointments searchParams={searchParams} />
         </Suspense>
       </main>
     </>

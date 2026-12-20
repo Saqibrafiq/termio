@@ -4,6 +4,7 @@ import {
   describeAppointmentLists,
   getRelativeDayLabel,
   groupPatientAppointments,
+  moveAppointmentItem,
   type PatientAppointment,
 } from './patient-appointments';
 
@@ -28,7 +29,9 @@ function appointment(
     start: startInstant.toString(),
     end: startInstant.add({ minutes: 20 }).toString(),
     status: 'booked',
+    version: 1,
     doctor: {
+      id: '00000000-0000-4000-8000-000000000003',
       slug: 'lena-hoffmann',
       displayName: 'Dr. Lena Hoffmann',
       specialtyName: 'General practice',
@@ -149,5 +152,21 @@ describe('describeAppointmentLists', () => {
     expect(describeAppointmentLists(groupPatientAppointments([], now))).toBe(
       'No upcoming visits yet',
     );
+  });
+});
+
+describe('moveAppointmentItem', () => {
+  it('follows the new start for date, label and group', () => {
+    const [item] = groupPatientAppointments([appointment('2027-01-14T09:40')], now).upcoming;
+    const moved = moveAppointmentItem(
+      item!,
+      {
+        start: berlin('2027-01-25T11:00').toString(),
+        end: berlin('2027-01-25T11:20').toString(),
+      },
+      '2027-01-11',
+    );
+
+    expect(moved).toMatchObject({ date: '2027-01-25', relativeDay: null, isThisWeek: false });
   });
 });

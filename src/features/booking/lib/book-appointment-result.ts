@@ -1,7 +1,7 @@
-import type { ActionFailure, ActionResult } from '@/shared/lib/action-result';
+import type { ActionResult } from '@/shared/lib/action-result';
+import type { SlotTakenFailure } from '@/shared/lib/slot-taken';
 
-/** A time the patient can pick instead, as ISO instants (results cross to the client). */
-export type SlotOption = { start: string; end: string };
+export { isSlotTaken, type SlotOption, type SlotTakenFailure } from '@/shared/lib/slot-taken';
 
 export type BookedAppointment = {
   id: string;
@@ -10,11 +10,4 @@ export type BookedAppointment = {
   end: string;
 };
 
-/** `SLOT_TAKEN` comes with the closest free times, so the patient can pick one in one click. */
-export type SlotTakenFailure = ActionFailure & { code: 'SLOT_TAKEN'; alternatives: SlotOption[] };
-
 export type BookAppointmentResult = ActionResult<BookedAppointment> | SlotTakenFailure;
-
-export function isSlotTaken(result: BookAppointmentResult | null): result is SlotTakenFailure {
-  return result !== null && !result.ok && result.code === 'SLOT_TAKEN' && 'alternatives' in result;
-}

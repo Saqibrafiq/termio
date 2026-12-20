@@ -9,3 +9,8 @@ export {
   type AppointmentLists as PatientAppointmentLists,
   type PatientAppointment,
 } from './lib/patient-appointments';
+export {
+  loadRescheduleParams,
+  type RescheduleParams,
+  type RescheduleWeek,
+} from './lib/reschedule-params';

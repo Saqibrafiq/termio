@@ -5,57 +5,14 @@ import { z } from 'zod';
 import type { SessionUser } from '@/shared/auth/session-user';
 import { hasReachedUpcomingAppointmentLimit } from '@/shared/config/policies';
 import { getDatabase } from '@/shared/db/client';
-import { loadAvailability } from '@/shared/db/load-availability';
-import { isDeadlock, mapDatabaseError } from '@/shared/db/map-database-error';
+import { mapDatabaseError } from '@/shared/db/map-database-error';
+import { retryOnDeadlock } from '@/shared/db/retry-on-deadlock';
+import { loadSlotsAround, slotTakenFailure, toSlotOption } from '@/shared/db/slots-around';
 import { appointments, doctors } from '@/shared/db/schema';
 import { actionFailure } from '@/shared/lib/action-result';
-import { generateSlots, type Slot } from '@/shared/lib/generate-slots';
-import type {
-  BookAppointmentResult,
-  SlotOption,
-  SlotTakenFailure,
-} from '../lib/book-appointment-result';
+import type { Slot } from '@/shared/lib/generate-slots';
+import type { BookAppointmentResult } from '../lib/book-appointment-result';
 import { bookAppointmentSchema } from '../lib/book-appointment-schema';
-
-/** How many alternatives a `SLOT_TAKEN` result offers. */
-const ALTERNATIVE_COUNT = 3;
-/** How far ahead to look for alternatives. */
-const ALTERNATIVE_SEARCH_DAYS = 14;
-
-function toSlotOption({ start, end }: Slot): SlotOption {
-  return { start: start.toString(), end: end.toString() };
-}
-
-type BookableDoctor = { id: string; timeZone: string };
-
-/** Bookable times of one doctor from the start of the requested day, with and without bookings. */
-async function loadSlotsAround(
-  doctor: BookableDoctor,
-  start: Temporal.Instant,
-  now: Temporal.Instant,
-) {
-  const from = start
-    .toZonedDateTimeISO(doctor.timeZone)
-    .toPlainDate()
-    .toZonedDateTime({ timeZone: doctor.timeZone })
-    .toInstant();
-  const to = from.add({ hours: 24 * ALTERNATIVE_SEARCH_DAYS });
-  const availability = (await loadAvailability([doctor.id], from, to)).get(doctor.id);
-  if (!availability) return { candidates: [], free: [] };
-  const input = { ...availability, doctorTimeZone: availability.timeZone, from, to, now };
-  return { candidates: generateSlots({ ...input, booked: [] }), free: generateSlots(input) };
-}
-
-function slotTaken(free: readonly Slot[], start: Temporal.Instant): SlotTakenFailure {
-  return {
-    ...actionFailure('SLOT_TAKEN', 'That time was just booked by someone else.'),
-    code: 'SLOT_TAKEN',
-    alternatives: free
-      .filter((slot) => Temporal.Instant.compare(slot.start, start) > 0)
-      .slice(0, ALTERNATIVE_COUNT)
-      .map(toSlotOption),
-  };
-}
 
 async function countUpcomingAppointments(patientId: string, now: Temporal.Instant) {
   const [row] = await getDatabase()
@@ -71,23 +28,15 @@ async function countUpcomingAppointments(patientId: string, now: Temporal.Instan
   return row?.total ?? 0;
 }
 
-/** Attempts at an insert that Postgres aborted to break a deadlock (see isDeadlock). */
-const INSERT_ATTEMPTS = 3;
-
-async function insertAppointment(values: typeof appointments.$inferInsert) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const [appointment] = await getDatabase()
-        .insert(appointments)
-        .values(values)
-        .returning({ id: appointments.id });
-      if (!appointment) throw new Error('Insert returned no appointment');
-      return appointment;
-    } catch (error) {
-      // A retry sees the other booking as committed and fails cleanly with 23P01.
-      if (!isDeadlock(error) || attempt >= INSERT_ATTEMPTS) throw error;
-    }
-  }
+function insertAppointment(values: typeof appointments.$inferInsert) {
+  return retryOnDeadlock(async () => {
+    const [appointment] = await getDatabase()
+      .insert(appointments)
+      .values(values)
+      .returning({ id: appointments.id });
+    if (!appointment) throw new Error('Insert returned no appointment');
+    return appointment;
+  });
 }
 
 /**
@@ -131,7 +80,7 @@ export async function bookAppointment({
   const isAt = (slot: Slot) => slot.start.equals(start);
   const slot = free.find(isAt);
   if (!slot) {
-    if (candidates.some(isAt)) return slotTaken(free, start);
+    if (candidates.some(isAt)) return slotTakenFailure(free, start);
     return actionFailure('VALIDATION', 'This time can no longer be booked.', {
       slotStart: ['This time can no longer be booked. Please choose another.'],
     });
@@ -159,7 +108,7 @@ export async function bookAppointment({
     const code = mapDatabaseError(error);
     if (code === 'SLOT_TAKEN') {
       // Someone booked it between our check and the insert: offer times from fresh data.
-      return slotTaken((await loadSlotsAround(doctor, start, now)).free, start);
+      return slotTakenFailure((await loadSlotsAround(doctor, start, now)).free, start);
     }
     if (code === 'PATIENT_ALREADY_BOOKED') {
       return actionFailure(

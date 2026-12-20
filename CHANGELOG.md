@@ -41,6 +41,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add to calendar: the booking confirmation downloads the appointment as an iCalendar (.ics) file in UTC with a reminder an hour before, for Google Calendar, Apple Calendar and Outlook. Only the patient and the doctor can download it.
 - My appointments: Upcoming, Past and Cancelled tabs (kept in the URL), a summary of the next visit, a calendar download on every upcoming appointment, and tips on the cancellation rules. Past visits offer "Book again", cancelled ones "Find a new time".
 - Cancel an appointment from the list after a confirmation: the card disappears at once, and comes back with an error message if cancelling fails. Within 24 hours of the start, cancelling is locked and the practice's phone number is shown instead.
+- Reschedule an appointment from the list: a sheet with the same doctor's free times moves it in one step, with Undo in the confirmation toast. If the time was taken meanwhile, the sheet reopens with the closest free times; if the appointment changed in another tab, the latest version is loaded instead of overwriting it.
 
 ### Changed
 

@@ -76,6 +76,8 @@ export async function listPatientAppointments(patientId: string): Promise<Patien
       id: appointments.id,
       period: appointments.period,
       status: appointments.status,
+      version: appointments.version,
+      doctorId: doctors.id,
       slug: doctors.slug,
       displayName: doctors.displayName,
       specialtyName: specialties.name,
@@ -89,11 +91,12 @@ export async function listPatientAppointments(patientId: string): Promise<Patien
     .innerJoin(specialties, eq(specialties.id, doctors.specialtyId))
     .where(eq(appointments.patientId, patientId))
     .orderBy(asc(sql`lower(${appointments.period})`));
-  return rows.map(({ id, period, status, ...doctor }) => ({
+  return rows.map(({ id, period, status, version, doctorId, ...doctor }) => ({
     id,
     start: period.start.toString(),
     end: period.end.toString(),
     status,
-    doctor,
+    version,
+    doctor: { id: doctorId, ...doctor },
   }));
 }

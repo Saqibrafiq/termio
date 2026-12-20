@@ -19,7 +19,7 @@ import { IconButton } from '@/shared/ui/icon-button';
 import { SPRING_SNAPPY } from '@/shared/ui/motion/tokens';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { timeChipVariants } from '@/shared/ui/time-chip';
-import type { SlotPickerDay, SlotPickerTime } from '../lib/picker-week';
+import type { SlotPickerDay, SlotPickerTime } from '@/shared/lib/picker-week';
 
 export type SlotPickerStatus = 'ready' | 'loading' | 'error';
 

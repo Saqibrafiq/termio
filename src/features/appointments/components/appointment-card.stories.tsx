@@ -9,7 +9,9 @@ const paulNeumann: AppointmentListItem = {
   start: '2027-01-14T08:40:00Z',
   end: '2027-01-14T09:00:00Z',
   status: 'booked',
+  version: 1,
   doctor: {
+    id: '00000000-0000-4000-8000-000000000003',
     slug: 'paul-neumann',
     displayName: 'Dr. Paul Neumann',
     specialtyName: 'Ophthalmology',
@@ -28,7 +30,7 @@ const paulNeumann: AppointmentListItem = {
 const meta = {
   title: 'Appointments/AppointmentCard',
   component: AppointmentCard,
-  args: { item: paulNeumann, onCancel: () => {} },
+  args: { item: paulNeumann, onCancel: () => {}, onReschedule: () => {} },
   decorators: [
     (Story) => (
       <div className="max-w-196">
