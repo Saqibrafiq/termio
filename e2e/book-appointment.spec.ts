@@ -1,4 +1,11 @@
-import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type Download,
+  type Page,
+  type TestInfo,
+} from '@playwright/test';
 import { Temporal } from 'temporal-polyfill';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
@@ -19,7 +26,8 @@ function getTestWeek(testInfo: TestInfo, slot: number): string {
 async function continueAsPatient(page: Page) {
   await page.goto('/login');
   await page.getByRole('button', { name: 'Continue as patient' }).click();
-  await expect(page).toHaveURL(/\/doctors$/);
+  // Creating the demo patient can take a moment on a cold server.
+  await expect(page).toHaveURL(/\/doctors$/, { timeout: 15_000 });
 }
 
 async function newPatientPage(browser: Browser) {
@@ -49,6 +57,13 @@ async function freeSlotInWeek(page: Page, slug: string, week: string): Promise<s
   return chooseFirstFreeTime(page);
 }
 
+async function readDownload(download: Download): Promise<string> {
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 function booked(page: Page) {
   return page.getByRole('heading', { name: 'You’re booked.' });
 }
@@ -74,7 +89,7 @@ test('journey 1: a patient filters, picks a time and books it in the modal', asy
 
   // Client-side navigation keeps the profile underneath, so the form opens as a modal.
   await page.goto(`/doctors/${slug}?week=${getTestWeek(testInfo, 0)}`);
-  await chooseFirstFreeTime(page);
+  const chosenSlot = await chooseFirstFreeTime(page);
   const times = bookingCard(page).getByRole('radiogroup', { name: /^Times on / });
   const chosenTime =
     (await times.getByRole('radio', { checked: true }).getAttribute('aria-label')) ?? '';
@@ -96,6 +111,16 @@ test('journey 1: a patient filters, picks a time and books it in the modal', asy
   await expect(dialog.getByRole('heading', { name: 'You’re booked.' })).toBeVisible();
   await expect(dialog.getByText(/^Free cancellation until /)).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'View my appointments' })).toBeVisible();
+
+  // Add to calendar downloads a valid iCalendar file for this appointment.
+  const downloadPromise = page.waitForEvent('download');
+  await dialog.getByRole('link', { name: 'Add to calendar' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^termio-appointment-\d{4}-\d{2}-\d{2}\.ics$/);
+  const calendarFile = await readDownload(download);
+  expect(calendarFile).toMatch(/^BEGIN:VCALENDAR\r\n/);
+  expect(calendarFile).toContain(`DTSTART:${chosenSlot.replaceAll(/[-:]/g, '')}`);
+  expect(calendarFile).toContain('TRIGGER:-PT1H');
   await expectNoSeriousAccessibilityViolations(page);
 
   // The time is gone from the profile once the modal closes.

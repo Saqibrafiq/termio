@@ -1,9 +1,19 @@
 'use client';
 
-import { CalendarDays, Check, Clock, Info, MapPin, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  Clock,
+  Info,
+  MapPin,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode, Ref } from 'react';
 import { Temporal } from 'temporal-polyfill';
+import { getAppointmentCalendarPath } from '@/shared/lib/app-paths';
 import { cn } from '@/shared/lib/cn';
 import {
   formatFullDate,
@@ -22,8 +32,6 @@ export type BookingConfirmationProps = {
   Title: BookingTitle;
   /** Receives focus when the confirmation appears. */
   ref?: Ref<HTMLDivElement>;
-  /** Extra action before "View my appointments", e.g. "Add to calendar". */
-  secondaryAction?: ReactNode;
   className?: string;
 };
 
@@ -51,7 +59,6 @@ export function BookingConfirmation({
   appointment,
   Title,
   ref,
-  secondaryAction,
   className,
 }: BookingConfirmationProps) {
   const start = Temporal.Instant.from(appointment.start);
@@ -101,7 +108,15 @@ export function BookingConfirmation({
       </p>
 
       <div className="flex flex-col-reverse gap-3 *:flex-1 sm:flex-row">
-        {secondaryAction}
+        {/* A plain link: the route answers with a file download, not a page. */}
+        <a
+          href={getAppointmentCalendarPath(appointment.id)}
+          download
+          className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+        >
+          <CalendarPlus aria-hidden strokeWidth={1.75} />
+          Add to calendar
+        </a>
         <Link href="/appointments" className={buttonVariants({ size: 'lg' })}>
           View my appointments
         </Link>
