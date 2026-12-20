@@ -26,6 +26,19 @@ describe('parseServerEnvironment', () => {
     ).toThrow(/postgres/);
   });
 
+  it('leaves cron and email settings optional', () => {
+    const environment = parseServerEnvironment(valid);
+    expect(environment.CRON_SECRET).toBeUndefined();
+    expect(environment.RESEND_API_KEY).toBeUndefined();
+  });
+
+  it('rejects a short cron secret and a key that is not a Resend key', () => {
+    expect(() => parseServerEnvironment({ ...valid, CRON_SECRET: 'short' })).toThrow(/CRON_SECRET/);
+    expect(() => parseServerEnvironment({ ...valid, RESEND_API_KEY: 'sk_live_1' })).toThrow(
+      /RESEND_API_KEY/,
+    );
+  });
+
   it('rejects an auth secret shorter than 32 characters', () => {
     expect(() => parseServerEnvironment({ ...valid, BETTER_AUTH_SECRET: 'short' })).toThrow(
       /BETTER_AUTH_SECRET/,

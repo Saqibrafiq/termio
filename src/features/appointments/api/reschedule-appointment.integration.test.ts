@@ -128,6 +128,10 @@ async function getAppointment(id: string) {
 
 describe('rescheduleAppointment', () => {
   it('moves the appointment to a free time and frees the old one', async () => {
+    await database
+      .update(appointments)
+      .set({ reminderSentAt: new Date('2027-01-13T09:00:00Z') })
+      .where(eq(appointments.id, THURSDAY));
     const result = await rescheduleAppointment({
       input: move('2027-01-15T09:00'),
       user: jonas,
@@ -141,11 +145,13 @@ describe('rescheduleAppointment', () => {
         start: '2027-01-15T08:00:00Z',
         end: '2027-01-15T08:20:00Z',
         version: 2,
+        previousStart: '2027-01-14T08:40:00Z',
       },
     });
     const row = await getAppointment(THURSDAY);
     expect(row.period.start.toString()).toBe('2027-01-15T08:00:00Z');
     expect(row.version).toBe(2);
+    expect(row.reminderSentAt).toBeNull();
     await expect(
       database
         .insert(appointments)

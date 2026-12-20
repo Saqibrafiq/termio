@@ -40,3 +40,28 @@ export function canPatientChangeAppointment(
 export function hasReachedUpcomingAppointmentLimit(upcomingCount: number): boolean {
   return upcomingCount >= MAX_UPCOMING_APPOINTMENTS_PER_PATIENT;
 }
+
+/** Reminder emails go out this many hours before the start (the hourly job sends them). */
+export const REMINDER_LEAD_HOURS = 24;
+
+/**
+ * A booked appointment gets a reminder once it is less than 24 hours away, if it was booked
+ * further ahead than that (a booking made for tomorrow already has a fresh confirmation).
+ * A late job run still sends it, as long as the appointment hasn't started.
+ */
+export function isReminderDue({
+  start,
+  bookedAt,
+  now,
+}: {
+  start: Temporal.Instant;
+  bookedAt: Temporal.Instant;
+  now: Temporal.Instant;
+}): boolean {
+  const remindFrom = start.subtract({ hours: REMINDER_LEAD_HOURS });
+  return (
+    Temporal.Instant.compare(now, remindFrom) >= 0 &&
+    Temporal.Instant.compare(now, start) < 0 &&
+    Temporal.Instant.compare(bookedAt, remindFrom) <= 0
+  );
+}

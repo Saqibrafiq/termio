@@ -13,7 +13,7 @@ import {
 import Link from 'next/link';
 import type { ReactNode, Ref } from 'react';
 import { Temporal } from 'temporal-polyfill';
-import { getAppointmentCalendarPath } from '@/shared/lib/app-paths';
+import { DEMO_OUTBOX_PATH, getAppointmentCalendarPath } from '@/shared/lib/app-paths';
 import { cn } from '@/shared/lib/cn';
 import {
   formatFullDate,
@@ -81,7 +81,15 @@ export function BookingConfirmation({
         </div>
         <Title className="text-3xl sm:text-4xl">You’re booked.</Title>
         <p className="max-w-100 text-muted-fg">
-          We’ve saved your appointment. You’ll find it under My appointments.
+          We’ve saved your appointment and sent a confirmation email. In this demo, emails go to
+          your{' '}
+          <Link
+            href={DEMO_OUTBOX_PATH}
+            className="rounded-sm font-medium text-brand-700 underline underline-offset-4 hover:text-brand-800"
+          >
+            demo outbox
+          </Link>
+          .
         </p>
       </div>
 

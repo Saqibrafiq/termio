@@ -107,7 +107,7 @@ describe('cancelAppointment', () => {
       now,
     });
 
-    expect(result).toEqual({ ok: true, data: { id: THURSDAY } });
+    expect(result).toEqual({ ok: true, data: { id: THURSDAY, hasChanged: true } });
     const row = await getAppointment(THURSDAY);
     expect(row).toMatchObject({ status: 'cancelled', cancelledBy: 'patient', version: 2 });
     expect(row.cancelledAt?.toISOString()).toBe('2027-01-11T11:00:00.000Z');
@@ -159,7 +159,7 @@ describe('cancelAppointment', () => {
       now,
     });
 
-    expect(again).toEqual({ ok: true, data: { id: THURSDAY } });
+    expect(again).toEqual({ ok: true, data: { id: THURSDAY, hasChanged: false } });
     expect((await getAppointment(THURSDAY)).version).toBe(2);
   });
 

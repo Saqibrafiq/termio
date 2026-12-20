@@ -7,6 +7,9 @@ const baseURL = `http://localhost:${port}`;
 export const e2eDatabaseUrl =
   process.env.TEST_DATABASE_URL ?? 'postgres://termio:termio@localhost:5433/termio_test';
 
+/** Test-only secret for /api/cron/* (the reminder job). */
+export const e2eCronSecret = 'end-to-end-tests-only-cron-secret-not-real';
+
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
@@ -40,6 +43,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: 'end-to-end-tests-only-not-a-real-secret',
       BETTER_AUTH_URL: baseURL,
       NEXT_PUBLIC_SITE_URL: baseURL,
+      CRON_SECRET: e2eCronSecret,
     },
   },
 });

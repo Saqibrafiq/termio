@@ -4,3 +4,6 @@
 export function getAppointmentCalendarPath(appointmentId: string): string {
   return `/appointments/${appointmentId}/ics`;
 }
+
+/** Emails "sent" in demo mode (served by `app/(app)/demo/outbox`). */
+export const DEMO_OUTBOX_PATH = '/demo/outbox';
