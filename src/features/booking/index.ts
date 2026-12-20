@@ -7,3 +7,9 @@ export {
   type SlotPickerTime,
 } from './lib/picker-week';
 export { loadSlotPickerParams, type SlotPickerParams } from './lib/slot-picker-params';
+export { BookingDialog, type BookingDialogProps } from './components/booking-dialog';
+export {
+  BookingPageContent,
+  type BookingPageContentProps,
+} from './components/booking-page-content';
+export type { BookingDoctor } from './lib/booking-details';

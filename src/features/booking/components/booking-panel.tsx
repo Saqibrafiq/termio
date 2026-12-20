@@ -115,10 +115,7 @@ export function BookingPanel({
       />
 
       {selectedSlot && selectedDate && slotTime && (
-        <div
-          aria-live="polite"
-          className="flex items-center gap-4 rounded-md bg-brand-50 p-4 dark:bg-brand-50/10"
-        >
+        <div aria-live="polite" className="flex items-center gap-4 rounded-md bg-brand-50 p-4">
           <span className="grid size-11 shrink-0 place-items-center rounded-sm bg-surface-raised text-brand-700">
             <CalendarDays aria-hidden strokeWidth={1.75} className="size-5" />
           </span>
@@ -136,6 +133,9 @@ export function BookingPanel({
       {selectedSlot && selectedDate ? (
         <Link
           href={getBookingHref(doctor.slug, selectedSlot.start)}
+          // Prefetching this link breaks the intercepted modal in production builds with Cache
+          // Components (Next 16.5): the router falls back to a full page load.
+          prefetch={false}
           className={cn(buttonVariants({ size: 'lg' }), 'w-full')}
         >
           Continue with {formatShortDate(selectedDate)}, {slotTime}
