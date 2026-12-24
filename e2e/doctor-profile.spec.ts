@@ -24,6 +24,11 @@ test('journey 1: a patient filters, opens a doctor and picks a time with the key
 
   // The day strip opens on the first day with free times; arrows move to the next free day.
   const days = booking.getByRole('radiogroup', { name: 'Day', exact: true });
+  // Late in the week (a Thursday evening, a holiday) only one day may be left: use next week.
+  if ((await days.getByRole('radio', { disabled: false }).count()) < 2) {
+    await booking.getByRole('button', { name: 'Next week' }).click();
+    await expect(page).toHaveURL(/week=\d{4}-\d{2}-\d{2}/);
+  }
   await days.getByRole('radio', { checked: true }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
