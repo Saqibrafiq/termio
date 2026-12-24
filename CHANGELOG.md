@@ -51,6 +51,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Security headers on every page: a Content Security Policy that keeps scripts, styles, images, connections and frames on this site and forbids framing, plus nosniff, referrer, permissions, frame, opener and HSTS headers. Every end-to-end test fails on a CSP violation. Architecture decision record 0009 explains why the policy uses no nonces.
 - Rate limits: 10 demo sign-ins per visitor per 10 minutes and 10 booking attempts per patient per 10 minutes, counted in Postgres. Visitor addresses are stored only as a keyed hash. Over the limit, the login page and the booking form say how long to wait.
 - Nightly demo reset (02:00 UTC, GitHub Actions, protected by CRON_SECRET): deletes demo patients older than 24 hours with their appointments, puts Dr. Hoffmann's hours, appointment length, time off and calendar back without touching current visitors' bookings, moves the other doctors' time off forward, and deletes old rate-limit windows, outbox emails and expired sessions. Doctor profiles refresh at once.
+- Error reporting to Sentry, off unless `NEXT_PUBLIC_SENTRY_DSN` is set. Reports carry the error, the route pattern and the role, and nothing about the person: no names, addresses, cookies, form input or query strings. The browser part loads after the page is ready.
+- Real-user Core Web Vitals through Vercel Speed Insights, on Vercel deployments only and without query strings.
 
 ### Changed
 

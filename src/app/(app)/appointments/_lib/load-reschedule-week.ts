@@ -8,6 +8,7 @@ import type {
 import { listDoctorWeek } from '@/features/availability/server';
 import { getDateRange } from '@/features/doctors';
 import { resolvePickerWeek } from '@/shared/lib/picker-week';
+import { reportServerError } from '@/shared/monitoring/report-server-error';
 
 /**
  * The free times the reschedule sheet shows: the week in the URL, else the week of the
@@ -41,7 +42,10 @@ export async function loadRescheduleWeek({
     });
     return { ...base, days: loaded?.days ?? [], status: 'ready' };
   } catch (error) {
-    console.error('Loading the reschedule week failed', error);
+    await reportServerError('Loading the reschedule week failed', error, {
+      route: '/appointments',
+      role: 'patient',
+    });
     return { ...base, days: [], status: 'error' };
   }
 }

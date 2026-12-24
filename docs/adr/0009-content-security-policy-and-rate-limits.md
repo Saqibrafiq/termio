@@ -41,4 +41,4 @@ Demo login creates a database user per click, and booking runs the slot search a
 - The policy does not stop an injected inline script. Mitigations: React escapes all rendered text, every input is parsed with Zod, the only raw HTML in the page is a constant theme script, and the email previews render in a sandboxed iframe without scripts. If the app ever renders user-supplied HTML, revisit nonces.
 - Static pages and Lighthouse budgets stay as they are.
 - `x-forwarded-for` can only be trusted behind a proxy that sets it, as Vercel does. A self-hosted deployment without one would let clients choose their address and get around the demo login limit (booking is limited per patient, so it is unaffected). The end-to-end tests rely on this to give each test its own address.
-- When Sentry and Speed Insights arrive (Phase 7), their endpoints are added to `connect-src`.
+- `connect-src` gets one extra origin, the Sentry host taken from `NEXT_PUBLIC_SENTRY_DSN`, and only when that variable is set. Speed Insights needs no change: Vercel serves its script and receives its data on this site's own address.

@@ -35,6 +35,16 @@ function headerNames(isDevelopment: boolean) {
   return buildSecurityHeaders({ isDevelopment }).map((header) => header.key);
 }
 
+describe('buildContentSecurityPolicy with Sentry', () => {
+  it('allows connections to the host of the DSN, without its key', () => {
+    const policy = buildContentSecurityPolicy({
+      isDevelopment: false,
+      sentryDsn: 'https://publickey@o1.ingest.de.sentry.io/42',
+    });
+    expect(directive(policy, 'connect-src')).toBe("'self' https://o1.ingest.de.sentry.io");
+  });
+});
+
 describe('buildSecurityHeaders', () => {
   it('sends HSTS in production only', () => {
     expect(headerNames(false)).toContain('Strict-Transport-Security');

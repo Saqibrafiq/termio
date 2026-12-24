@@ -6,8 +6,13 @@
  */
 
 type Header = { key: string; value: string };
+type PolicyOptions = {
+  isDevelopment: boolean;
+  /** Browser error reports go to this DSN's host. */
+  sentryDsn?: string;
+};
 
-export function buildContentSecurityPolicy({ isDevelopment }: { isDevelopment: boolean }): string {
+export function buildContentSecurityPolicy({ isDevelopment, sentryDsn }: PolicyOptions): string {
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     // 'unsafe-inline': Next.js inlines the page data as scripts. 'wasm-unsafe-eval': the
@@ -22,7 +27,11 @@ export function buildContentSecurityPolicy({ isDevelopment }: { isDevelopment: b
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", ...(isDevelopment ? ['ws:'] : [])],
+    'connect-src': [
+      "'self'",
+      ...(sentryDsn ? [new URL(sentryDsn).origin] : []),
+      ...(isDevelopment ? ['ws:'] : []),
+    ],
     'media-src': ["'self'"],
     'worker-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
@@ -37,9 +46,9 @@ export function buildContentSecurityPolicy({ isDevelopment }: { isDevelopment: b
     .join('; ');
 }
 
-export function buildSecurityHeaders({ isDevelopment }: { isDevelopment: boolean }): Header[] {
+export function buildSecurityHeaders(options: PolicyOptions): Header[] {
   return [
-    { key: 'Content-Security-Policy', value: buildContentSecurityPolicy({ isDevelopment }) },
+    { key: 'Content-Security-Policy', value: buildContentSecurityPolicy(options) },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     {
@@ -48,7 +57,7 @@ export function buildSecurityHeaders({ isDevelopment }: { isDevelopment: boolean
     },
     { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-    ...(isDevelopment
+    ...(options.isDevelopment
       ? []
       : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]),
   ];

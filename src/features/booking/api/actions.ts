@@ -4,7 +4,7 @@ import 'server-only';
 import { after } from 'next/server';
 import { Temporal } from 'temporal-polyfill';
 import { getSessionUser } from '@/shared/auth/session';
-import { sendAppointmentEmail } from '@/shared/email/send-appointment-email';
+import { sendAppointmentEmailInBackground } from '@/shared/email/send-appointment-email';
 import type { BookAppointmentResult } from '../lib/book-appointment-result';
 import { bookAppointment } from './book-appointment';
 
@@ -25,7 +25,7 @@ export async function bookAppointmentAction(
   });
   if (result.ok) {
     const appointmentId = result.data.id;
-    after(() => sendAppointmentEmail({ appointmentId, kind: 'confirmation' }));
+    after(() => sendAppointmentEmailInBackground({ appointmentId, kind: 'confirmation' }));
   }
   return result;
 }

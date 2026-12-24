@@ -5,10 +5,17 @@ import { getServerEnvironment } from '@/shared/config/server-env';
 import { getDatabase } from '@/shared/db/client';
 import { appointments, doctors, specialties, user } from '@/shared/db/schema';
 import { getAppointmentCalendarPath } from '@/shared/lib/app-paths';
+import { reportServerError } from '@/shared/monitoring/report-server-error';
 import type { AppointmentEmailKind } from './appointment-email-content';
 import { deliverEmail } from './deliver-email';
 import type { EmailDelivery } from './email-delivery';
 import { renderAppointmentEmail } from './render-appointment-email';
+
+type AppointmentEmailRequest = {
+  appointmentId: string;
+  kind: AppointmentEmailKind;
+  previousStart?: Temporal.Instant;
+};
 
 /**
  * Emails the patient about one of their appointments, using its current state in the
@@ -20,11 +27,7 @@ export async function sendAppointmentEmail({
   appointmentId,
   kind,
   previousStart,
-}: {
-  appointmentId: string;
-  kind: AppointmentEmailKind;
-  previousStart?: Temporal.Instant;
-}): Promise<EmailDelivery | null> {
+}: AppointmentEmailRequest): Promise<EmailDelivery | null> {
   const [row] = await getDatabase()
     .select({
       period: appointments.period,
@@ -81,4 +84,21 @@ export async function sendAppointmentEmail({
     kind,
     appointmentId,
   });
+}
+
+/**
+ * For `after()`: the appointment is already saved and the visitor has their answer, so a failed
+ * email is reported instead of thrown.
+ */
+export async function sendAppointmentEmailInBackground(
+  request: AppointmentEmailRequest,
+): Promise<void> {
+  try {
+    await sendAppointmentEmail(request);
+  } catch (error) {
+    await reportServerError('Sending an appointment email failed', error, {
+      route: `email/${request.kind}`,
+      role: 'system',
+    });
+  }
 }

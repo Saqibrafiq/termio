@@ -24,6 +24,7 @@ import { getDoctorBySlug, type DoctorProfile } from '@/features/doctors/server';
 import { formatShortDate, formatTime } from '@/shared/lib/format-date-time';
 import { resolvePickerWeek } from '@/shared/lib/picker-week';
 import { loadSlotPickerParams } from '@/shared/lib/slot-picker-params';
+import { reportServerError } from '@/shared/monitoring/report-server-error';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 type SlugParams = Promise<{ slug: string }>;
@@ -100,7 +101,9 @@ export async function ProfileBooking({
       now,
     });
   } catch (error) {
-    console.error('Loading the slot picker week failed', error);
+    await reportServerError('Loading the slot picker week failed', error, {
+      route: '/doctors/[slug]',
+    });
     hasFailed = true;
   }
 

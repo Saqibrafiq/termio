@@ -5,7 +5,7 @@ import { refresh } from 'next/cache';
 import { after } from 'next/server';
 import { Temporal } from 'temporal-polyfill';
 import { getSessionUser } from '@/shared/auth/session';
-import { sendAppointmentEmail } from '@/shared/email/send-appointment-email';
+import { sendAppointmentEmailInBackground } from '@/shared/email/send-appointment-email';
 import type { DoctorCancelInput } from '../lib/doctor-cancel-schema';
 import { cancelAppointmentAsDoctor, type DoctorCancelResult } from './cancel-appointment-as-doctor';
 
@@ -24,7 +24,7 @@ export async function cancelAppointmentAsDoctorAction(
   if (result.ok) {
     if (result.data.hasChanged) {
       const appointmentId = result.data.id;
-      after(() => sendAppointmentEmail({ appointmentId, kind: 'cancellation' }));
+      after(() => sendAppointmentEmailInBackground({ appointmentId, kind: 'cancellation' }));
     }
     refresh();
   }

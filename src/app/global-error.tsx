@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { reportClientError } from '@/shared/monitoring/report-client-error';
 import { fontVariables } from '@/shared/ui/fonts';
 import { ErrorView } from './_components/error-view';
 import './globals.css';
@@ -9,6 +10,7 @@ import './globals.css';
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportClientError(error);
   }, [error]);
 
   return (
