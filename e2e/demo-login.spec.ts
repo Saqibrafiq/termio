@@ -40,7 +40,7 @@ test('continuing as a patient creates a demo patient and opens the doctor search
 test('continuing as a doctor opens the schedule of Dr. Lena Hoffmann', async ({ page }) => {
   await continueAs(page, 'doctor');
   await expect(page).toHaveURL(/\/doctor$/);
-  await expect(page.getByText('Signed in as Dr. Lena Hoffmann.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Dr. Hoffmann');
   await expect(accountButton(page, 'Dr. Lena Hoffmann')).toHaveCount(1);
   await expectNoSeriousAccessibilityViolations(page);
 });
@@ -90,7 +90,7 @@ test('the main navigation marks the current page and follows the role', async ({
   ).toBeVisible();
 
   await continueAs(page, 'doctor');
-  await expect(navigation.getByRole('link', { name: 'Schedule' })).toHaveAttribute(
+  await expect(navigation.getByRole('link', { name: /^Today/ })).toHaveAttribute(
     'aria-current',
     'page',
   );

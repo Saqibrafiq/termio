@@ -44,6 +44,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Reschedule an appointment from the list: a sheet with the same doctor's free times moves it in one step, with Undo in the confirmation toast. If the time was taken meanwhile, the sheet reopens with the closest free times; if the appointment changed in another tab, the latest version is loaded instead of overwriting it.
 - Emails about appointments: a confirmation after booking, a notice when an appointment moves or is cancelled, and a reminder about 24 hours before. In the demo they go to a new Demo outbox page (in the account menu), which shows each email as the patient would see it. With a Resend key, real accounts get them by email.
 - Hourly reminder job: a secret-protected route, called by a scheduled GitHub Actions workflow.
+- Doctor portal with its own sidebar (phones keep the tab bar): Today shows a greeting, visits done, the next patient, the day on an hour grid with the lunch break and a now line, free slots left, cancellations and bookings this week, and the rest of the day. Arrows move to other days.
+- Week view: seven columns with breaks, closed hours and time off hatched, and an agenda list on smaller screens. Arrows move between weeks.
+- Appointment details in a side sheet (patient, time, reason, when it was booked, earlier visits). The doctor can cancel with a reason and an optional message; the patient gets a "cancelled by the practice" email.
+- Availability page with the doctor's weekly hours as patients see them; editing them comes next.
 
 ### Changed
 
