@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 /**
  * Every screen fits its viewport, from the smallest phones up: nothing makes the page scroll

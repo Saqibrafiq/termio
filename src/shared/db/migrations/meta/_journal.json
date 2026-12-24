@@ -22,6 +22,13 @@
       "when": 1797697732239,
       "tag": "0002_add_auth_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798145559712,
+      "tag": "0003_add_rate_limits",
+      "breakpoints": true
     }
   ]
 }

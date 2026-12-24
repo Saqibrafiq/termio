@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
 test('the landing page loads and has no serious accessibility violations', async ({ page }) => {

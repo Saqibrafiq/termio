@@ -13,6 +13,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   time,
   timestamp,
@@ -251,6 +252,23 @@ export const outboxEmails = pgTable(
     sentAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('outbox_emails_sent_at_idx').on(table.sentAt)],
+);
+
+/**
+ * Attempts per key and fixed window (demo login per visitor, booking per patient). One upsert
+ * counts an attempt atomically; old windows are removed by the nightly cleanup.
+ */
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: text().notNull(),
+    windowStart: timestamp({ withTimezone: true }).notNull(),
+    attempts: integer().notNull().default(1),
+  },
+  (table) => [
+    primaryKey({ name: 'rate_limits_pkey', columns: [table.key, table.windowStart] }),
+    index('rate_limits_window_start_idx').on(table.windowStart),
+  ],
 );
 
 export type User = typeof user.$inferSelect;

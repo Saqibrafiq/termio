@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
 test('an unknown address shows the not-found page with ways back', async ({ page }) => {

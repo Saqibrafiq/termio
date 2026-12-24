@@ -5,7 +5,8 @@ import {
   type Download,
   type Page,
   type TestInfo,
-} from '@playwright/test';
+  newVisitorContext,
+} from './fixtures';
 import { Temporal } from 'temporal-polyfill';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
@@ -31,7 +32,7 @@ async function continueAsPatient(page: Page) {
 }
 
 async function newPatientPage(browser: Browser) {
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const context = await newVisitorContext(browser, { reducedMotion: 'reduce' });
   const page = await context.newPage();
   await continueAsPatient(page);
   return page;

@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from './fixtures';
 import { Temporal } from 'temporal-polyfill';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
