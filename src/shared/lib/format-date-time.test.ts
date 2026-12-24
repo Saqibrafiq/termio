@@ -42,16 +42,21 @@ describe('confirmation labels', () => {
 
 describe('date ranges', () => {
   it('shares the month and year within one month', () => {
-    expect(formatDateRange('2027-01-11', '2027-01-17')).toBe('11–17 January 2027');
+    expect(formatDateRange('2027-01-11', '2027-01-17')).toBe('11 – 17 January 2027');
   });
 
   it('names both years when a week crosses the new year', () => {
-    expect(formatDateRange('2026-12-28', '2027-01-03')).toBe(
-      '28 December 2026\u2009–\u20093 January 2027',
-    );
+    expect(formatDateRange('2026-12-28', '2027-01-03')).toBe('28 December 2026 – 3 January 2027');
+  });
+
+  it('names both months when a week crosses a month', () => {
+    expect(formatDateRange('2027-01-25', '2027-01-31')).toBe('25 – 31 January 2027');
+    expect(formatDateRange('2027-03-29', '2027-04-04')).toBe('29 March – 4 April 2027');
   });
 
   it('leaves the year out on request', () => {
-    expect(formatDateRange('2027-01-11', '2027-01-17', { withYear: false })).toBe('11–17 January');
+    expect(formatDateRange('2027-01-11', '2027-01-17', { withYear: false })).toBe(
+      '11 – 17 January',
+    );
   });
 });
