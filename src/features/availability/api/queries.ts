@@ -1,11 +1,13 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import { cache } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { getLatestBookableStart } from '@/shared/config/policies';
 import { getDatabase } from '@/shared/db/client';
 import { loadAvailability } from '@/shared/db/load-availability';
-import { availabilityRules, doctors } from '@/shared/db/schema';
+import { appointments, availabilityRules, doctors, timeOffPeriods, user } from '@/shared/db/schema';
 import { generateSlots, type Slot, type WeeklyRule } from '@/shared/lib/generate-slots';
+import { toDayHours, type AvailabilitySettings } from '../lib/availability-form';
 import { getRulesInForce } from '../lib/opening-hours';
 import { getWeekRange, groupWeekSlots, type DaySlots } from '../lib/week-slots';
 
@@ -186,4 +188,96 @@ export async function countFreeSlots({
     }).length;
   }
   return count;
+}
+
+/** The signed-in doctor's profile, as the availability editor needs it. */
+export type AvailabilityDoctor = {
+  id: string;
+  slug: string;
+  timeZone: string;
+  slotMinutes: number;
+};
+
+/** The doctor profile of a user account, or null. Deduplicated per request. */
+export const getAvailabilityDoctor = cache(
+  async (userId: string): Promise<AvailabilityDoctor | null> => {
+    const [doctor] = await getDatabase()
+      .select({
+        id: doctors.id,
+        slug: doctors.slug,
+        timeZone: doctors.timezone,
+        slotMinutes: doctors.slotMinutes,
+      })
+      .from(doctors)
+      .where(eq(doctors.userId, userId));
+    return doctor ?? null;
+  },
+);
+
+/** The last local day a half-open range touches (its end is exclusive). */
+function lastLocalDay(end: Temporal.Instant, timeZone: string): string {
+  return end.subtract({ nanoseconds: 1 }).toZonedDateTimeISO(timeZone).toPlainDate().toString();
+}
+
+/**
+ * What the availability editor starts from: the weekly hours in force today, the slot length,
+ * time off that hasn't ended, and booked appointments from now on (to warn about time off).
+ */
+export async function getAvailabilitySettings({
+  doctor,
+  now,
+}: {
+  doctor: AvailabilityDoctor;
+  now: Temporal.Instant;
+}): Promise<AvailabilitySettings> {
+  const today = now.toZonedDateTimeISO(doctor.timeZone).toPlainDate();
+  const nowSql = sql`${now.toString()}::timestamptz`;
+  const database = getDatabase();
+  const [rules, timeOff, booked] = await Promise.all([
+    listWeeklyRules({ doctorId: doctor.id, date: today }),
+    database
+      .select({
+        id: timeOffPeriods.id,
+        period: timeOffPeriods.period,
+        reason: timeOffPeriods.reason,
+      })
+      .from(timeOffPeriods)
+      .where(
+        and(
+          eq(timeOffPeriods.doctorId, doctor.id),
+          sql`upper(${timeOffPeriods.period}) > ${nowSql}`,
+        ),
+      )
+      .orderBy(asc(sql`lower(${timeOffPeriods.period})`)),
+    database
+      .select({ id: appointments.id, period: appointments.period, patientName: user.name })
+      .from(appointments)
+      .innerJoin(user, eq(user.id, appointments.patientId))
+      .where(
+        and(
+          eq(appointments.doctorId, doctor.id),
+          eq(appointments.status, 'booked'),
+          sql`upper(${appointments.period}) > ${nowSql}`,
+        ),
+      )
+      .orderBy(asc(sql`lower(${appointments.period})`)),
+  ]);
+  return {
+    timeZone: doctor.timeZone,
+    slotMinutes: doctor.slotMinutes,
+    today: today.toString(),
+    days: toDayHours(rules),
+    timeOff: timeOff.map(({ id, period, reason }) => ({
+      id,
+      reason,
+      from: period.start.toZonedDateTimeISO(doctor.timeZone).toPlainDate().toString(),
+      to: lastLocalDay(period.end, doctor.timeZone),
+    })),
+    booked: booked.map(({ id, period, patientName }) => ({
+      id,
+      patientName,
+      start: period.start.toString(),
+      end: period.end.toString(),
+    })),
+  };
 }

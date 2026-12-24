@@ -12,6 +12,8 @@ export const BOOKING_HORIZON_DAYS = 60;
 export const CANCELLATION_WINDOW_HOURS = 24;
 /** Upcoming appointments a patient may hold at once (keeps the demo tidy). */
 export const MAX_UPCOMING_APPOINTMENTS_PER_PATIENT = 3;
+/** Appointment lengths a doctor can choose, in minutes. */
+export const SLOT_LENGTH_OPTIONS_MINUTES = [15, 20, 30] as const;
 
 export function getEarliestBookableStart(now: Temporal.Instant): Temporal.Instant {
   return now.add({ hours: MIN_BOOKING_LEAD_HOURS });
