@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/shared/lib/cn';
-import { isActivePath, type NavigationItem } from './navigation';
+import { isActiveItem, type NavigationItem } from './navigation';
 
 /** Pill navigation on the hero (tablet and up). */
 export function MainNavigation({ items }: { items: NavigationItem[] }) {
@@ -25,7 +25,7 @@ export function MainNavigationLinks({
     <nav aria-label="Main" className="max-md:hidden">
       <ul className="flex items-center gap-1 rounded-full bg-on-hero/10 p-1">
         {items.map((item) => {
-          const isActive = pathname !== null && isActivePath(pathname, item.href);
+          const isActive = pathname !== null && isActiveItem(pathname, item);
           return (
             <li key={item.href}>
               <Link

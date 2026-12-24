@@ -1,16 +1,25 @@
 'use client';
 
-import { CalendarDays, Search, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  CalendarDays,
+  Search,
+  SlidersHorizontal,
+  Sun,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AccountSheet, type SessionUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
-import { isActivePath, type NavigationItem } from './navigation';
+import { isActiveItem, type NavigationHref, type NavigationItem } from './navigation';
 
-const ICONS: Record<NavigationItem['href'], LucideIcon> = {
+const ICONS: Record<NavigationHref, LucideIcon> = {
   '/doctors': Search,
   '/appointments': CalendarDays,
-  '/doctor': CalendarDays,
+  '/doctor': Sun,
+  '/doctor/week': CalendarDays,
+  '/doctor/availability': SlidersHorizontal,
 };
 
 const tabClasses =
@@ -52,7 +61,7 @@ export function BottomTabBarView({
     >
       <ul className="mx-auto flex max-w-md">
         {items.map((item) => {
-          const isActive = pathname !== null && isActivePath(pathname, item.href);
+          const isActive = pathname !== null && isActiveItem(pathname, item);
           return (
             <li key={item.href} className="flex flex-1">
               <Link

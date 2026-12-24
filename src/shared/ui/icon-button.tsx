@@ -2,7 +2,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-const iconButtonVariants = cva(
+/** Shared with links styled as icon buttons, such as the week arrows. */
+export const iconButtonVariants = cva(
   [
     'inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg',
     'transition-[background-color,border-color,color] duration-(--duration-fast) ease-(--ease-out)',

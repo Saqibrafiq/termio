@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill';
 import { describe, expect, it } from 'vitest';
 import {
+  formatDateRange,
   formatFullDate,
   formatLongDate,
   formatShortDate,
@@ -36,5 +37,21 @@ describe('confirmation labels', () => {
     expect(formatTimeZoneCity('Europe/Berlin')).toBe('Berlin');
     expect(formatTimeZoneCity('America/New_York')).toBe('New York');
     expect(formatTimeZoneCity('UTC')).toBe('UTC');
+  });
+});
+
+describe('date ranges', () => {
+  it('shares the month and year within one month', () => {
+    expect(formatDateRange('2027-01-11', '2027-01-17')).toBe('11–17 January 2027');
+  });
+
+  it('names both years when a week crosses the new year', () => {
+    expect(formatDateRange('2026-12-28', '2027-01-03')).toBe(
+      '28 December 2026\u2009–\u20093 January 2027',
+    );
+  });
+
+  it('leaves the year out on request', () => {
+    expect(formatDateRange('2027-01-11', '2027-01-17', { withYear: false })).toBe('11–17 January');
   });
 });

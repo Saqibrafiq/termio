@@ -62,3 +62,16 @@ export function formatFullDate(isoDate: string): string {
 export function formatTimeZoneCity(timeZone: string): string {
   return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
 }
+
+/** Two ISO dates as one range: "11–17 January 2027", or without the year: "11–17 January". */
+export function formatDateRange(
+  startIsoDate: string,
+  endIsoDate: string,
+  { withYear = true }: { withYear?: boolean } = {},
+): string {
+  return getFormatter('UTC', {
+    day: 'numeric',
+    month: 'long',
+    ...(withYear ? { year: 'numeric' } : {}),
+  }).formatRange(calendarDateToDate(startIsoDate), calendarDateToDate(endIsoDate));
+}
