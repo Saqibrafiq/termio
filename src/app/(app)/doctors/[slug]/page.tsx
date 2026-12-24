@@ -5,7 +5,7 @@ import {
   DoctorDetailsSkeleton,
   DoctorProfileHeroSkeleton,
 } from '@/features/doctors';
-import { getDoctorBySlug } from '@/features/doctors/server';
+import { getDoctorBySlug, listDoctorSlugs } from '@/features/doctors/server';
 import { cn } from '@/shared/lib/cn';
 import { AppHero } from '../../_components/app-hero';
 import {
@@ -15,11 +15,25 @@ import {
   ProfileHero,
 } from './_components/profile-sections';
 
+/**
+ * Prerenders every profile, so its title, description and main content are in the first bytes of
+ * the response; only the availability streams in. The build therefore needs the database. Doctors
+ * added later are rendered on their first visit.
+ */
+export async function generateStaticParams() {
+  const slugs = await listDoctorSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<'/doctors/[slug]'>): Promise<Metadata> {
   const doctor = await getDoctorBySlug((await params).slug);
-  return { title: doctor ? `${doctor.displayName}, ${doctor.specialty.name}` : 'Doctor not found' };
+  if (!doctor) return { title: 'Doctor not found' };
+  return {
+    title: `${doctor.displayName}, ${doctor.specialty.name}`,
+    description: `See when ${doctor.displayName} (${doctor.specialty.name}, ${doctor.city}) has time and book an appointment online. A demo with fictional doctors and data.`,
+  };
 }
 
 /**

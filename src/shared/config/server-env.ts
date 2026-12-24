@@ -3,7 +3,7 @@ import { parseServerEnvironment, type ServerEnvironment } from './server-env-sch
 
 let cached: ServerEnvironment | undefined;
 
-/** Server-only variables, validated on first use so `next build` works without a database. */
+/** Server-only variables, validated on first use, so tools that never touch the database run without them. */
 export function getServerEnvironment(): ServerEnvironment {
   cached ??= parseServerEnvironment(process.env);
   return cached;

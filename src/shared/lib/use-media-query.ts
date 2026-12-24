@@ -2,9 +2,6 @@
 
 import { useSyncExternalStore } from 'react';
 
-/** Tailwind's `md` breakpoint, where the phone layout ends. */
-export const DESKTOP_QUERY = '(min-width: 48rem)';
-
 /**
  * Whether a media query matches, kept in sync as the viewport changes.
  * Returns `serverValue` during server rendering and hydration.

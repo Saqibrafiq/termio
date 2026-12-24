@@ -2,11 +2,12 @@
 
 import { Drawer } from '@base-ui/react/drawer';
 import { X } from 'lucide-react';
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useMediaQuery } from '@/shared/lib/use-media-query';
 import { IconButton } from './icon-button';
 import { backdropClasses, overlayTitleClasses } from './overlay-styles';
+import { useHasMounted } from './use-lazy-popup';
 
 /** Matches Tailwind's `sm` breakpoint, where the sheet moves from the bottom to the right. */
 const SIDE_SHEET_QUERY = '(min-width: 40rem)';
@@ -28,12 +29,8 @@ export function Sheet(props: SheetProps) {
  * right after, so the first opening slides in like every other one.
  */
 export function LazySheet({ open, ...props }: SheetProps) {
-  const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setIsMounted(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  return <Sheet open={open && isMounted} {...props} />;
+  const hasMounted = useHasMounted();
+  return <Sheet open={open && hasMounted} {...props} />;
 }
 
 export const SheetTrigger = Drawer.Trigger;

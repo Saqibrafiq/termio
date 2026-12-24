@@ -1,39 +1,30 @@
 'use client';
 
-import { lazy, Suspense, useState, type ComponentProps } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import type { SessionUser } from '@/shared/auth/session-user';
+import { useLazyPopup } from '@/shared/ui/use-lazy-popup';
 
 const loadPanel = () => import('./account-sheet-panel');
 const AccountSheetPanel = lazy(loadPanel);
 
-type AccountSheetProps = Omit<ComponentProps<'button'>, 'type' | 'onClick'> & {
+/** Account details on phones: a button (the header avatar or the Account tab) opens a sheet. */
+export function AccountSheet({
+  user,
+  ...buttonAttributes
+}: {
   user: SessionUser;
-};
-
-/**
- * Account details on phones: a button (the header avatar or the Account tab) that opens a
- * sheet. The sheet's code loads on the first press, so it costs desktop visitors nothing.
- */
-export function AccountSheet({ user, ...buttonProps }: AccountSheetProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
+  className?: string;
+  'aria-label'?: string;
+  children: ReactNode;
+}) {
+  const { buttonProps, hasOpened, popup } = useLazyPopup('dialog', loadPanel);
 
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        onPointerDown={() => void loadPanel()}
-        onClick={() => {
-          setHasOpened(true);
-          setIsOpen(true);
-        }}
-        {...buttonProps}
-      />
+      <button {...buttonProps} {...buttonAttributes} />
       {hasOpened && (
         <Suspense>
-          <AccountSheetPanel user={user} isOpen={isOpen} onOpenChange={setIsOpen} />
+          <AccountSheetPanel user={user} popup={popup} />
         </Suspense>
       )}
     </>

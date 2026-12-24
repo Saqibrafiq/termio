@@ -22,7 +22,9 @@ pnpm lint             # Oxlint + import boundaries
 pnpm format:check     # Prettier
 pnpm test             # Vitest unit tests
 pnpm test:int         # Vitest integration tests against Postgres (docker compose up -d)
-pnpm build && pnpm test:e2e   # Playwright against the production build
+pnpm build            # production build; reads the doctors from the database (pnpm db:setup)
+pnpm test:e2e         # Playwright against that build
+pnpm check:bundle-size # first-load JavaScript limits, after a build
 ```
 
 CI runs the same checks on every pull request.

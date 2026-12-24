@@ -2,8 +2,9 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Check } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import { useEffect, useRef, type ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { useHasMounted, type LazyPopupState } from './use-lazy-popup';
 
 /** Holds the open state. Keyboard support (arrows, Home/End, typeahead, Escape) comes from Base UI. */
 export const Menu = BaseMenu.Root;
@@ -11,12 +12,19 @@ export const MenuTrigger = BaseMenu.Trigger;
 
 export type MenuContentProps = ComponentProps<typeof BaseMenu.Popup> & {
   align?: 'start' | 'center' | 'end';
+  /** The element to sit next to, when the menu has no MenuTrigger. */
+  anchor?: BaseMenu.Positioner.Props['anchor'];
 };
 
-export function MenuContent({ className, align = 'end', ...props }: MenuContentProps) {
+export function MenuContent({ className, align = 'end', anchor, ...props }: MenuContentProps) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner sideOffset={8} align={align} className="z-50 outline-none">
+      <BaseMenu.Positioner
+        anchor={anchor}
+        sideOffset={8}
+        align={align}
+        className="z-50 outline-none"
+      >
         <BaseMenu.Popup
           className={cn(
             'min-w-56 origin-(--transform-origin) rounded-md border border-border bg-surface-raised p-1.5 text-fg shadow-raised outline-none',
@@ -29,6 +37,37 @@ export function MenuContent({ className, align = 'end', ...props }: MenuContentP
         />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
+  );
+}
+
+/** The menu of a `useLazyPopup('menu', …)` button. */
+export function LazyMenu({
+  popup: { open, onOpenChange, buttonRef, buttonId, isKeyboardOpen },
+  ...props
+}: Omit<MenuContentProps, 'anchor'> & { popup: LazyPopupState }) {
+  const hasMounted = useHasMounted();
+  const isOpen = open && hasMounted;
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  // Base UI does this for its own trigger; the pointer leaves the focus on the menu itself.
+  useEffect(() => {
+    if (!isOpen || !isKeyboardOpen) return;
+    const frame = requestAnimationFrame(() => {
+      popupRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, isKeyboardOpen]);
+
+  return (
+    <Menu open={isOpen} onOpenChange={onOpenChange}>
+      <MenuContent
+        ref={popupRef}
+        aria-labelledby={buttonId}
+        anchor={buttonRef}
+        finalFocus={buttonRef}
+        {...props}
+      />
+    </Menu>
   );
 }
 

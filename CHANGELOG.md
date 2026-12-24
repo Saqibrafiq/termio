@@ -53,6 +53,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Nightly demo reset (02:00 UTC, GitHub Actions, protected by CRON_SECRET): deletes demo patients older than 24 hours with their appointments, puts Dr. Hoffmann's hours, appointment length, time off and calendar back without touching current visitors' bookings, moves the other doctors' time off forward, and deletes old rate-limit windows, outbox emails and expired sessions. Doctor profiles refresh at once.
 - Error reporting to Sentry, off unless `NEXT_PUBLIC_SENTRY_DSN` is set. Reports carry the error, the route pattern and the role, and nothing about the person: no names, addresses, cookies, form input or query strings. The browser part loads after the page is ready.
 - Real-user Core Web Vitals through Vercel Speed Insights, on Vercel deployments only and without query strings.
+- Doctor profiles have their own description for search engines and link previews.
+- CI checks the first-load JavaScript of the landing page, the search and the doctor profile against limits, and Lighthouse now covers all three (architecture decision record 0010).
 
 ### Changed
 
@@ -60,6 +62,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - The green hero (search, login and header) now matches the design in both themes: a lighter top, a wider green glow and softer glows in dark mode.
 - Choosing a date in the search is now a month calendar with quick choices (Any date, Today, Tomorrow, and This week in the hero) instead of a list of dates, in the hero search, the Date filter and the phone filters sheet. Any day up to the 60-day booking horizon can be picked, also with the keyboard.
 - The phone bottom sheet can be swiped down to close again, and the loading results no longer trip an accessibility check.
+- The doctor search loads about 100 KB (a third) less JavaScript: menus, calendars, sheets and toasts load when they are first used.
+- Doctor profiles are prerendered, so the page shows its main content at once while the free times load.
 
 ### Fixed
 

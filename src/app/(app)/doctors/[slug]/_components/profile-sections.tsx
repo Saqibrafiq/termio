@@ -9,7 +9,7 @@ import {
   listDoctorWeek,
   listWeeklyRules,
 } from '@/features/availability/server';
-import { BookingPanel } from '@/features/booking';
+import { BookingCard, BookingPanel } from '@/features/booking';
 import {
   describeInsurance,
   DoctorAboutCard,
@@ -67,16 +67,15 @@ export async function ProfileHero({ params }: { params: SlugParams }) {
   );
 }
 
-/** The booking card for the week the URL asks for (or the doctor's next free week). */
-export async function ProfileBooking({
-  params,
+/** The slot picker for the week the URL asks for (or the doctor's next free week). */
+async function BookingWeek({
+  doctor,
   searchParams,
 }: {
-  params: SlugParams;
+  doctor: DoctorProfile;
   searchParams: Promise<SearchParams>;
 }) {
   const pickerParams = loadSlotPickerParams(await searchParams);
-  const doctor = await loadDoctor(params);
   await io();
   const now = Temporal.Now.instant();
   const range = getDateRange(now, doctor.timeZone);
@@ -115,7 +114,6 @@ export async function ProfileBooking({
         slug: doctor.slug,
         displayName: doctor.displayName,
         slotMinutes: doctor.slotMinutes,
-        insuranceSummary: describeInsurance(doctor.insurance),
       }}
       timeZone={doctor.timeZone}
       weekStart={week.weekStart}
@@ -124,6 +122,27 @@ export async function ProfileBooking({
       canGoForward={week.canGoForward}
       status={hasFailed ? 'error' : 'ready'}
     />
+  );
+}
+
+export async function ProfileBooking({
+  params,
+  searchParams,
+}: {
+  params: SlugParams;
+  searchParams: Promise<SearchParams>;
+}) {
+  const doctor = await loadDoctor(params);
+  return (
+    <BookingCard
+      slotMinutes={doctor.slotMinutes}
+      insuranceSummary={describeInsurance(doctor.insurance)}
+    >
+      {/* Same height as the slot picker, so nothing jumps when it loads. */}
+      <Suspense fallback={<Skeleton className="h-116" />}>
+        <BookingWeek doctor={doctor} searchParams={searchParams} />
+      </Suspense>
+    </BookingCard>
   );
 }
 

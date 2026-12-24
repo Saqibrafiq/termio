@@ -9,21 +9,20 @@ import { buttonVariants } from '@/shared/ui/button';
 import { LazySheet, SheetClose, SheetContent } from '@/shared/ui/sheet';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import type { SessionUser } from '@/shared/auth/session-user';
+import type { LazyPopupState } from '@/shared/ui/use-lazy-popup';
 import { SignOutButton } from './sign-out-button';
 import { ROLE_LABELS } from '../lib/role-labels';
 
 /** The sheet AccountSheet opens; loaded on the first tap. */
 export default function AccountSheetPanel({
   user,
-  isOpen,
-  onOpenChange,
+  popup,
 }: {
   user: SessionUser;
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
+  popup: LazyPopupState;
 }) {
   return (
-    <LazySheet open={isOpen} onOpenChange={onOpenChange}>
+    <LazySheet open={popup.open} onOpenChange={popup.onOpenChange}>
       <SheetContent title="Account">
         <div className="grid gap-6">
           <div className="flex items-center gap-3">

@@ -71,6 +71,15 @@ export async function listDoctors(filters: DoctorFilters): Promise<DoctorSummary
   }));
 }
 
+/** Every doctor's slug, for prerendering the profiles at build time. */
+export async function listDoctorSlugs(): Promise<string[]> {
+  const rows = await getDatabase()
+    .select({ slug: doctors.slug })
+    .from(doctors)
+    .orderBy(asc(doctors.slug));
+  return rows.map((row) => row.slug);
+}
+
 /** Everything the profile page shows about a doctor. */
 export type DoctorProfile = {
   id: string;
