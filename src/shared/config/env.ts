@@ -8,6 +8,13 @@ import { z } from 'zod';
 export const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   NEXT_PUBLIC_SITE_URL: z.url().default('http://localhost:3000'),
+  /** Where errors are reported. Not a secret. Without it no error report is ever sent. */
+  NEXT_PUBLIC_SENTRY_DSN: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.url().optional(),
+  ),
+  /** Set by Vercel ("1"). Always missing in the browser, so read it on the server. */
+  VERCEL: z.string().optional(),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
@@ -26,4 +33,6 @@ export function parseEnvironment(source: Record<string, string | undefined>): En
 export const env = parseEnvironment({
   NODE_ENV: process.env.NODE_ENV,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  VERCEL: process.env.VERCEL,
 });

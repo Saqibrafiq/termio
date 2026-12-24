@@ -5,6 +5,7 @@ import { REMINDER_LEAD_HOURS } from '@/shared/config/policies';
 import { getDatabase } from '@/shared/db/client';
 import { appointments } from '@/shared/db/schema';
 import { sendAppointmentEmail } from '@/shared/email/send-appointment-email';
+import { reportServerError } from '@/shared/monitoring/report-server-error';
 
 export type ReminderRun = { sent: number; failed: number };
 
@@ -37,7 +38,10 @@ export async function sendDueReminders(now: Temporal.Instant): Promise<ReminderR
     try {
       await sendAppointmentEmail({ appointmentId: id, kind: 'reminder' });
     } catch (error) {
-      console.error(`Reminder for appointment ${id} failed`, error);
+      await reportServerError(`Reminder for appointment ${id} failed`, error, {
+        route: '/api/cron/reminders',
+        role: 'system',
+      });
       failedIds.push(id);
     }
   }

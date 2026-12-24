@@ -10,6 +10,7 @@ import { RATE_LIMITS } from '@/shared/config/policies';
 import { getHomePath } from '@/shared/auth/session-user';
 import { getSessionUser } from '@/shared/auth/session';
 import { getSafeReturnPath } from '@/shared/lib/return-path';
+import { reportServerError } from '@/shared/monitoring/report-server-error';
 import {
   consumeRateLimit,
   getClientAddressKey,
@@ -38,7 +39,11 @@ export async function continueAsPatientAction(formData?: FormData): Promise<Acti
     if (limited) return limited;
     try {
       await getAuth().api.signInDemoPatient({ headers: requestHeaders });
-    } catch {
+    } catch (error) {
+      await reportServerError('Demo patient sign-in failed', error, {
+        route: '/login',
+        role: 'signed-out',
+      });
       return actionFailure('UNKNOWN', 'We could not start the patient demo. Please try again.');
     }
   }
@@ -54,7 +59,11 @@ export async function continueAsDoctorAction(): Promise<ActionResult<never>> {
     if (limited) return limited;
     try {
       await getAuth().api.signInDemoDoctor({ headers: requestHeaders });
-    } catch {
+    } catch (error) {
+      await reportServerError('Demo doctor sign-in failed', error, {
+        route: '/login',
+        role: 'signed-out',
+      });
       return actionFailure('NOT_FOUND', 'The demo doctor is not available right now.');
     }
   }

@@ -5,7 +5,7 @@ import { refresh } from 'next/cache';
 import { after } from 'next/server';
 import { Temporal } from 'temporal-polyfill';
 import { getSessionUser } from '@/shared/auth/session';
-import { sendAppointmentEmail } from '@/shared/email/send-appointment-email';
+import { sendAppointmentEmailInBackground } from '@/shared/email/send-appointment-email';
 import type { RescheduleAppointmentResult } from '../lib/reschedule-appointment-result';
 import { cancelAppointment, type CancelAppointmentResult } from './cancel-appointment';
 import { rescheduleAppointment } from './reschedule-appointment';
@@ -26,7 +26,7 @@ export async function cancelAppointmentAction(
   });
   if (result.ok) {
     if (result.data.hasChanged) {
-      after(() => sendAppointmentEmail({ appointmentId, kind: 'cancellation' }));
+      after(() => sendAppointmentEmailInBackground({ appointmentId, kind: 'cancellation' }));
     }
     refresh();
   }
@@ -51,7 +51,7 @@ export async function rescheduleAppointmentAction(input: {
   if (result.ok && result.data.previousStart !== result.data.start) {
     const { id, previousStart } = result.data;
     after(() =>
-      sendAppointmentEmail({
+      sendAppointmentEmailInBackground({
         appointmentId: id,
         kind: 'reschedule',
         previousStart: Temporal.Instant.from(previousStart),

@@ -24,6 +24,32 @@ for (const path of ['/', '/doctors/lena-hoffmann', '/login']) {
   });
 }
 
+test('without a Sentry address, an error in the browser is not sent anywhere', async ({
+  page,
+  baseURL,
+}) => {
+  const thirdPartyRequests: string[] = [];
+  page.on('request', (request) => {
+    const { protocol, origin } = new URL(request.url());
+    if (protocol.startsWith('http') && origin !== new URL(baseURL!).origin) {
+      thirdPartyRequests.push(request.url());
+    }
+  });
+  await page.goto('/doctors/lena-hoffmann');
+
+  const reported = page.waitForEvent('pageerror');
+  await page.evaluate(() => {
+    setTimeout(() => {
+      throw new Error('Thrown by the test');
+    }, 0);
+  });
+  await reported;
+  await page.waitForLoadState('networkidle');
+  await page.goto('/doctors');
+  await page.waitForLoadState('networkidle');
+  expect(thirdPartyRequests).toEqual([]);
+});
+
 test('the demo login refuses an address after ten sign-ins in ten minutes', async ({
   page,
   context,

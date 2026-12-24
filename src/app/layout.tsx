@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { env } from '@/shared/config/env';
+import { SpeedInsights } from '@/shared/monitoring/speed-insights';
 import { fontVariables } from '@/shared/ui/fonts';
 import { MotionProvider } from '@/shared/ui/motion/motion-provider';
 import { SkipLink } from '@/shared/ui/skip-link';
@@ -26,6 +27,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col bg-surface text-fg">
         <SkipLink />
         <MotionProvider>{children}</MotionProvider>
+        {/* Vercel serves its script; anywhere else it would be a 404. */}
+        {env.VERCEL && <SpeedInsights />}
       </body>
     </html>
   );
