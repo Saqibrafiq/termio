@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { Temporal } from 'temporal-polyfill';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
@@ -33,9 +33,19 @@ async function continueAsDoctor(page: Page) {
   await expect(page).toHaveURL(/\/doctor$/, { timeout: 15_000 });
 }
 
+/**
+ * Activates a control in the time off card with Enter, as a keyboard user would. In CI's
+ * phone project (Linux Chromium), pointer clicks on these controls were reported as landing
+ * on their parent element even with nothing on top; that never happened locally or on desktop.
+ */
+async function pressWithKeyboard(page: Page, control: Locator) {
+  await control.focus();
+  await page.keyboard.press('Enter');
+}
+
 async function pickDate(page: Page, field: 'From' | 'To', isoDate: string) {
   const trigger = page.getByRole('button', { name: new RegExp(`^${field} `) });
-  await trigger.click();
+  await pressWithKeyboard(page, trigger);
   const popover = page.getByRole('dialog', { name: field });
   const day = popover.getByRole('button', { name: longDate(isoDate), exact: true });
   for (let month = 0; month < 3 && !(await day.isVisible()); month += 1) {
@@ -72,7 +82,7 @@ test('journey 5: time off removes the free times from the public profile', async
   await pickDate(page, 'From', day);
   await pickDate(page, 'To', day);
   await page.getByLabel('Reason (only you see this)').fill('Training day');
-  await page.getByRole('button', { name: 'Add time off' }).click();
+  await pressWithKeyboard(page, page.getByRole('button', { name: 'Add time off' }));
   const timeOff = page.getByRole('list', { name: 'Time off' });
   await expect(timeOff.getByText('Not saved yet')).toBeVisible();
   await expect(saveBar(page)).toContainText(/Unsaved changes/);
@@ -89,7 +99,7 @@ test('journey 5: time off removes the free times from the public profile', async
   // Remove it again, so the profile has its free times back.
   await page.goto('/doctor/availability');
   const item = page.getByRole('listitem').filter({ hasText: 'Training day' });
-  await item.getByRole('button', { name: /^Remove time off / }).click();
+  await pressWithKeyboard(page, item.getByRole('button', { name: /^Remove time off / }));
   await saveBar(page).getByRole('button', { name: /^Save/ }).click();
   await expect(page.getByText('Availability saved')).toBeVisible();
   await expect(page.getByText('Training day')).toBeHidden();
