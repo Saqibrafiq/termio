@@ -10,7 +10,6 @@ import {
   getTimeOptions,
   MAX_RANGES_PER_DAY,
   suggestNextRange,
-  summarizeDay,
   WEEKDAY_NAMES,
   type DayHours,
   type HoursError,
@@ -26,7 +25,9 @@ export function getHoursFieldId(weekday: number, rangeIndex: number | null, fiel
 
 /**
  * One weekday: on/off switch and its time ranges. On phones the ranges fold away behind a
- * one-line summary, as in the phone design; from tablets up they are always shown.
+ * summary, as in the phone design; from tablets up they are always shown. Whether the name sits
+ * beside the times or above them depends on the width of the list (a container query on the
+ * weekly hours list), so the row fits in every column the page puts it in.
  */
 export function DayHoursRow({
   day,
@@ -56,8 +57,8 @@ export function DayHoursRow({
   }
 
   return (
-    <li className="grid gap-4 border-b border-border py-5 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-6">
-      <div className="flex min-h-11 items-center gap-3 md:self-start">
+    <li className="grid grid-cols-1 gap-4 border-b border-border py-5 @xl:grid-cols-[11rem_minmax(0,1fr)] @xl:gap-6">
+      <div className="flex min-h-11 min-w-0 items-center gap-3 @xl:self-start">
         <Switch
           id={getHoursFieldId(day.weekday, null, null)}
           checked={day.isOpen}
@@ -80,7 +81,16 @@ export function DayHoursRow({
             className="ml-auto flex min-w-0 cursor-pointer items-center gap-2 rounded-sm py-2 text-right tabular-nums focus-visible:outline-2 focus-visible:outline-brand-600 md:hidden"
           >
             <span className="sr-only">{name} hours: </span>
-            {!isExpanded && <span className="truncate">{summarizeDay(day)}</span>}
+            {!isExpanded && (
+              <span className="flex min-w-0 flex-wrap justify-end gap-x-1.5">
+                {day.ranges.map((range, index) => (
+                  <span key={index} className="whitespace-nowrap">
+                    {range.start}–{range.end}
+                    {index < day.ranges.length - 1 && <span aria-hidden> ·</span>}
+                  </span>
+                ))}
+              </span>
+            )}
             {isExpanded ? (
               <ChevronDown
                 aria-hidden
@@ -110,7 +120,7 @@ export function DayHoursRow({
               const label = day.ranges.length > 1 ? `${name}, hours ${index + 1}` : name;
               return (
                 <div key={index} className="grid gap-1.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 @2xs:gap-2">
                     <Select
                       id={getHoursFieldId(day.weekday, index, 'start')}
                       aria-label={`${label}: from`}
@@ -120,13 +130,13 @@ export function DayHoursRow({
                       onChange={(event) =>
                         updateRange(index, { ...range, start: event.target.value })
                       }
-                      className="w-full md:w-32"
+                      className="min-w-0 flex-1 @xl:w-32 @xl:flex-none @max-2xs:[&_select]:pr-8 @max-2xs:[&_select]:pl-3 @max-2xs:[&_svg]:right-2"
                     >
                       {getTimeOptions(range.start).map((time) => (
                         <option key={time}>{time}</option>
                       ))}
                     </Select>
-                    <span aria-hidden className="text-muted-fg">
+                    <span aria-hidden className="text-muted-fg @max-2xs:hidden">
                       –
                     </span>
                     <Select
@@ -138,7 +148,7 @@ export function DayHoursRow({
                       onChange={(event) =>
                         updateRange(index, { ...range, end: event.target.value })
                       }
-                      className="w-full md:w-32"
+                      className="min-w-0 flex-1 @xl:w-32 @xl:flex-none @max-2xs:[&_select]:pr-8 @max-2xs:[&_select]:pl-3 @max-2xs:[&_svg]:right-2"
                     >
                       {getTimeOptions(range.end).map((time) => (
                         <option key={time}>{time}</option>
@@ -151,7 +161,7 @@ export function DayHoursRow({
                       onClick={() =>
                         onChange({ ...day, ranges: day.ranges.filter((_, at) => at !== index) })
                       }
-                      className="size-11 shrink-0 [&_svg]:size-5"
+                      className="size-10 shrink-0 @2xs:size-11 [&_svg]:size-5"
                     />
                   </div>
                   {hasError && (

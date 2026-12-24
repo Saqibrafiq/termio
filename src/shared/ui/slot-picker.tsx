@@ -48,8 +48,8 @@ const WEEK_LENGTH = 7;
 /** Bordered circles on larger screens, plain chevrons on phones where the strip needs the room. */
 const weekArrowClasses = 'max-sm:size-8 max-sm:border-transparent max-sm:bg-transparent';
 
-function formatWeekday(isoDate: string): string {
-  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(
+function formatWeekday(isoDate: string, weekday: 'short' | 'narrow' = 'short'): string {
+  return new Intl.DateTimeFormat('en-GB', { weekday, timeZone: 'UTC' }).format(
     new Date(`${isoDate}T12:00:00Z`),
   );
 }
@@ -74,7 +74,7 @@ function DayStrip({
       onValueChange={(value) => {
         if (typeof value === 'string') onDateChange(value);
       }}
-      className="grid min-w-0 flex-1 grid-cols-7 gap-0.5 sm:gap-1"
+      className="@container grid min-w-0 flex-1 grid-cols-7 gap-0.5 sm:gap-1"
     >
       {days.map((day) => {
         const freeCount = countFreeTimes(day);
@@ -94,8 +94,12 @@ function DayStrip({
               'data-disabled:cursor-not-allowed data-disabled:border-transparent data-disabled:bg-transparent data-disabled:text-muted-fg/60',
             )}
           >
-            <span aria-hidden className="text-xs max-sm:tracking-tight">
+            {/* "Mon" needs about 30px; on the narrowest phones the strip shows "M". */}
+            <span aria-hidden className="text-xs max-sm:tracking-tight @max-[13rem]:hidden">
               {formatWeekday(day.date)}
+            </span>
+            <span aria-hidden className="hidden text-xs @max-[13rem]:inline">
+              {formatWeekday(day.date, 'narrow')}
             </span>
             <span
               aria-hidden

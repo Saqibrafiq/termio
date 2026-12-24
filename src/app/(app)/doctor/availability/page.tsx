@@ -56,12 +56,13 @@ async function HeaderActions() {
 
 function EditorSkeleton() {
   return (
-    <div aria-hidden className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-      <Skeleton className="h-200 rounded-lg max-md:h-140" />
-      <div className="grid content-start gap-6">
-        <Skeleton className="h-56 rounded-lg" />
-        <Skeleton className="h-96 rounded-lg" />
-      </div>
+    <div
+      aria-hidden
+      className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:grid-rows-[auto_1fr] xl:items-start"
+    >
+      <Skeleton className="h-56 rounded-lg xl:col-start-2 xl:row-start-1" />
+      <Skeleton className="h-200 rounded-lg max-md:h-140 xl:col-start-1 xl:row-span-2 xl:row-start-1" />
+      <Skeleton className="h-96 rounded-lg xl:col-start-2" />
     </div>
   );
 }

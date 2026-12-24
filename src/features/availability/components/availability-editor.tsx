@@ -198,7 +198,7 @@ export function AvailabilityEditor({
   }
 
   return (
-    <div className={cn('grid gap-6', isDirty && 'pb-24')}>
+    <div className={cn('grid grid-cols-1 gap-6', isDirty && 'pb-24')}>
       {failure && (
         <div ref={summaryRef} tabIndex={-1} className="focus:outline-none">
           <Alert tone="danger" title={failure.message} announce="assertive">
@@ -220,8 +220,9 @@ export function AvailabilityEditor({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:grid-rows-[auto_1fr] lg:items-start">
-        <div className="lg:col-start-2 lg:row-start-1">
+      {/* Two columns only from xl: below that the weekly hours column would be too narrow. */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:grid-rows-[auto_1fr] xl:items-start">
+        <div className="min-w-0 xl:col-start-2 xl:row-start-1">
           <AppointmentLengthCard
             value={draft.slotMinutes}
             slotsOnFullDay={countSlotsOnFullDay(draft.days, draft.slotMinutes)}
@@ -229,13 +230,13 @@ export function AvailabilityEditor({
           />
         </div>
 
-        <Card className="grid gap-2 p-6 md:p-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <Card className="grid min-w-0 grid-cols-1 gap-2 p-6 md:p-8 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <h2 className="text-2xl">Weekly hours</h2>
           <p className="text-muted-fg max-md:hidden">
             Patients can book inside these hours. Times in{' '}
             {settings.timeZone.split('/').at(-1)?.replaceAll('_', ' ')} time.
           </p>
-          <ul aria-label="Weekly hours" className="border-t border-border">
+          <ul aria-label="Weekly hours" className="@container border-t border-border">
             {draft.days.map((day) => (
               <DayHoursRow
                 key={day.weekday}
@@ -249,7 +250,7 @@ export function AvailabilityEditor({
           </ul>
         </Card>
 
-        <div className="lg:col-start-2">
+        <div className="min-w-0 xl:col-start-2">
           <TimeOffCard
             timeOff={visibleTimeOff}
             newTimeOff={draft.newTimeOff}

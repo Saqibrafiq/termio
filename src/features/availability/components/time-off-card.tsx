@@ -126,7 +126,7 @@ export function TimeOffCard({
   ];
 
   return (
-    <Card className="grid gap-5 p-6 md:p-8">
+    <Card className="@container grid gap-5 p-6 md:p-8">
       <div className="grid gap-1">
         <h2 className="text-2xl">Time off</h2>
         <p className="text-muted-fg">Holidays, training and other days away.</p>
@@ -149,7 +149,8 @@ export function TimeOffCard({
 
       <fieldset className="grid gap-4 border-t border-border pt-5">
         <legend className="float-left mb-4 text-lg font-medium">Add time off</legend>
-        <div className="clear-left grid grid-cols-2 gap-3">
+        {/* Side by side only when "Choose a day" fits in each field. */}
+        <div className="clear-left grid grid-cols-1 gap-3 @sm:grid-cols-2">
           <DateField
             label="From"
             value={draft.from}
