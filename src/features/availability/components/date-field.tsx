@@ -48,7 +48,7 @@ export function DateField({
           )}
         >
           <CalendarDays aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-muted-fg" />
-          <span id={valueId} className={cn('flex-1 truncate', !value && 'text-muted-fg')}>
+          <span id={valueId} className={cn('min-w-0 flex-1 truncate', !value && 'text-muted-fg')}>
             {value ? formatShortDate(value) : 'Choose a day'}
           </span>
           <ChevronDown aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-muted-fg" />
