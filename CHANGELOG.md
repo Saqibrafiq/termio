@@ -47,7 +47,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Doctor portal with its own sidebar (phones keep the tab bar): Today shows a greeting, visits done, the next patient, the day on an hour grid with the lunch break and a now line, free slots left, cancellations and bookings this week, and the rest of the day. Arrows move to other days.
 - Week view: seven columns with breaks, closed hours and time off hatched, and an agenda list on smaller screens. Arrows move between weeks.
 - Appointment details in a side sheet (patient, time, reason, when it was booked, earlier visits). The doctor can cancel with a reason and an optional message; the patient gets a "cancelled by the practice" email.
-- Availability page with the doctor's weekly hours as patients see them; editing them comes next.
+- Availability editor for doctors: turn days on and off, set several time ranges per day (end after start, no overlaps, explained inline and in an error summary), choose 15, 20 or 30-minute appointments, and add or remove time off with a calendar. Booked appointments inside new time off are listed and never cancelled automatically. Everything is saved together from an unsaved-changes bar that says how many free times the change adds or removes, and the public profile shows the new free times at once. New hours apply from today, so past days keep the hours they had.
 
 ### Changed
 
