@@ -1,4 +1,11 @@
-import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type Page,
+  type TestInfo,
+  newVisitorContext,
+} from './fixtures';
 import postgres from 'postgres';
 import { Temporal } from 'temporal-polyfill';
 import { e2eDatabaseUrl } from '../playwright.config';
@@ -31,7 +38,7 @@ async function continueAs(page: Page, role: 'patient' | 'doctor') {
 
 /** A new demo patient with an appointment at Dr. Hoffmann's on Monday 09:00 of a test week. */
 async function addPatientAppointment(browser: Browser, week: string) {
-  const context = await browser.newContext();
+  const context = await newVisitorContext(browser);
   const page = await context.newPage();
   await continueAs(page, 'patient');
   const session = await (await page.request.get('/api/auth/get-session')).json();

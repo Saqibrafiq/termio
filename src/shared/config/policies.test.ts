@@ -4,6 +4,8 @@ import {
   canPatientChangeAppointment,
   getEarliestBookableStart,
   getLatestBookableStart,
+  getRateLimitRetryMinutes,
+  getRateLimitWindowStart,
   hasReachedUpcomingAppointmentLimit,
   isBookableStart,
   isReminderDue,
@@ -70,5 +72,30 @@ describe('isReminderDue', () => {
     expect(isReminderDue({ start, bookedAt: lateBooking, now: start.subtract({ hours: 2 }) })).toBe(
       false,
     );
+  });
+});
+
+describe('rate limit windows', () => {
+  const tenMinutes = { maxAttempts: 10, windowMinutes: 10 };
+
+  it('starts the window on the last whole ten minutes', () => {
+    expect(
+      getRateLimitWindowStart(Temporal.Instant.from('2027-01-12T09:07:30Z'), tenMinutes).toString(),
+    ).toBe('2027-01-12T09:00:00Z');
+    expect(
+      getRateLimitWindowStart(Temporal.Instant.from('2027-01-12T09:10:00Z'), tenMinutes).toString(),
+    ).toBe('2027-01-12T09:10:00Z');
+  });
+
+  it('counts the minutes until the window ends, rounding up', () => {
+    expect(
+      getRateLimitRetryMinutes(Temporal.Instant.from('2027-01-12T09:07:30Z'), tenMinutes),
+    ).toBe(3);
+    expect(
+      getRateLimitRetryMinutes(Temporal.Instant.from('2027-01-12T09:09:59Z'), tenMinutes),
+    ).toBe(1);
+    expect(
+      getRateLimitRetryMinutes(Temporal.Instant.from('2027-01-12T09:00:00Z'), tenMinutes),
+    ).toBe(10);
   });
 });

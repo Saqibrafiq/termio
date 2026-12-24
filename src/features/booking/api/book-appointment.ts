@@ -3,13 +3,14 @@ import { and, count, eq, sql } from 'drizzle-orm';
 import { Temporal } from 'temporal-polyfill';
 import { z } from 'zod';
 import type { SessionUser } from '@/shared/auth/session-user';
-import { hasReachedUpcomingAppointmentLimit } from '@/shared/config/policies';
+import { hasReachedUpcomingAppointmentLimit, RATE_LIMITS } from '@/shared/config/policies';
 import { getDatabase } from '@/shared/db/client';
 import { mapDatabaseError } from '@/shared/db/map-database-error';
 import { retryOnDeadlock } from '@/shared/db/retry-on-deadlock';
 import { loadSlotsAround, slotTakenFailure, toSlotOption } from '@/shared/db/slots-around';
 import { appointments, doctors } from '@/shared/db/schema';
 import { actionFailure } from '@/shared/lib/action-result';
+import { consumeRateLimit, rateLimitedFailure } from '@/shared/security/rate-limit';
 import type { Slot } from '@/shared/lib/generate-slots';
 import type { BookAppointmentResult } from '../lib/book-appointment-result';
 import { bookAppointmentSchema } from '../lib/book-appointment-schema';
@@ -66,6 +67,12 @@ export async function bookAppointment({
   if (user.role !== 'patient') {
     return actionFailure('FORBIDDEN', 'Only patients can book appointments.');
   }
+  const decision = await consumeRateLimit({
+    key: `booking:user:${user.id}`,
+    limit: RATE_LIMITS.booking,
+    now,
+  });
+  if (!decision.isAllowed) return rateLimitedFailure(decision.retryAfterMinutes);
 
   const { doctorSlug, slotStart, reason } = parsed.data;
   const database = getDatabase();

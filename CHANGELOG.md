@@ -48,6 +48,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Week view: seven columns with breaks, closed hours and time off hatched, and an agenda list on smaller screens. Arrows move between weeks.
 - Appointment details in a side sheet (patient, time, reason, when it was booked, earlier visits). The doctor can cancel with a reason and an optional message; the patient gets a "cancelled by the practice" email.
 - Availability editor for doctors: turn days on and off, set several time ranges per day (end after start, no overlaps, explained inline and in an error summary), choose 15, 20 or 30-minute appointments, and add or remove time off with a calendar. Booked appointments inside new time off are listed and never cancelled automatically. Everything is saved together from an unsaved-changes bar that says how many free times the change adds or removes, and the public profile shows the new free times at once. New hours apply from today, so past days keep the hours they had.
+- Security headers on every page: a Content Security Policy that keeps scripts, styles, images, connections and frames on this site and forbids framing, plus nosniff, referrer, permissions, frame, opener and HSTS headers. Every end-to-end test fails on a CSP violation. Architecture decision record 0009 explains why the policy uses no nonces.
+- Rate limits: 10 demo sign-ins per visitor per 10 minutes and 10 booking attempts per patient per 10 minutes, counted in Postgres. Visitor addresses are stored only as a keyed hash. Over the limit, the login page and the booking form say how long to wait.
 
 ### Changed
 

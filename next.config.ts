@@ -1,6 +1,17 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
+import { buildSecurityHeaders } from './src/shared/config/security-headers';
 
-const nextConfig: NextConfig = {
+const createNextConfig = (phase: string): NextConfig => ({
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: buildSecurityHeaders({ isDevelopment: phase === PHASE_DEVELOPMENT_SERVER }),
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
@@ -17,6 +28,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-};
+});
 
-export default nextConfig;
+export default createNextConfig;

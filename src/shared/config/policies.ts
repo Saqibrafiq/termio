@@ -67,3 +67,27 @@ export function isReminderDue({
     Temporal.Instant.compare(bookedAt, remindFrom) <= 0
   );
 }
+
+export type RateLimit = { maxAttempts: number; windowMinutes: number };
+
+/**
+ * Attempts allowed per fixed window. Demo login is counted per visitor address (each
+ * "Continue as patient" creates a user), booking per signed-in patient.
+ */
+export const RATE_LIMITS = {
+  demoLogin: { maxAttempts: 10, windowMinutes: 10 },
+  booking: { maxAttempts: 10, windowMinutes: 10 },
+} as const satisfies Record<string, RateLimit>;
+
+/** Start of the fixed window that `now` falls in. Windows line up with the Unix epoch. */
+export function getRateLimitWindowStart(now: Temporal.Instant, limit: RateLimit): Temporal.Instant {
+  const windowMilliseconds = limit.windowMinutes * 60_000;
+  const start = Math.floor(now.epochMilliseconds / windowMilliseconds) * windowMilliseconds;
+  return Temporal.Instant.fromEpochMilliseconds(start);
+}
+
+/** Whole minutes until the window that `now` falls in ends, at least 1. */
+export function getRateLimitRetryMinutes(now: Temporal.Instant, limit: RateLimit): number {
+  const end = getRateLimitWindowStart(now, limit).add({ minutes: limit.windowMinutes });
+  return Math.max(1, Math.ceil(now.until(end).total({ unit: 'minutes' })));
+}

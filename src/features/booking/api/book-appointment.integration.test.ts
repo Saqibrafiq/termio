@@ -276,4 +276,24 @@ describe('bookAppointment', () => {
       await database.select().from(appointments).where(eq(appointments.patientId, jonas.id)),
     ).toHaveLength(5);
   });
+
+  it('returns RATE_LIMITED after ten attempts in ten minutes, and counts per patient', async () => {
+    const unknownDoctor = form({ doctorSlug: 'no-such-doctor' });
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      expect(await bookAppointment({ input: unknownDoctor, user: jonas, now })).toMatchObject({
+        code: 'NOT_FOUND',
+      });
+    }
+    expect(await bookAppointment({ input: form(), user: jonas, now })).toMatchObject({
+      ok: false,
+      code: 'RATE_LIMITED',
+      message: 'Too many attempts. Please wait 10 minutes and try again.',
+    });
+    expect(await bookAppointment({ input: form(), user: mia, now })).toMatchObject({ ok: true });
+    // The next window starts fresh.
+    const later = now.add({ minutes: 10 });
+    expect(await bookAppointment({ input: unknownDoctor, user: jonas, now: later })).toMatchObject({
+      code: 'NOT_FOUND',
+    });
+  });
 });

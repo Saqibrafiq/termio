@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from './fixtures';
 import postgres from 'postgres';
 import { Temporal } from 'temporal-polyfill';
 import { e2eDatabaseUrl } from '../playwright.config';

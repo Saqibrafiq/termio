@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
 async function continueAs(page: Page, role: 'patient' | 'doctor') {

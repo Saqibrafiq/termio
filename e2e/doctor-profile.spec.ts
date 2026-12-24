@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { expectNoSeriousAccessibilityViolations } from './accessibility';
 
 function bookingCard(page: Page) {
