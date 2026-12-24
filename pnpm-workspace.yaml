@@ -12,3 +12,6 @@ onlyBuiltDependencies:
 # dev-server only). Use the esbuild the rest of the toolchain already uses.
 overrides:
   '@esbuild-kit/core-utils>esbuild': ^0.28.2
+  # html-to-text (plain-text emails) still uses htmlparser2 10, whose domutils 3 has six denial of
+  # service advisories, fixed in 4.1.0 only. Remove once html-to-text moves to htmlparser2 12.
+  htmlparser2>domutils: ^4.1.0
