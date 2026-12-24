@@ -1,25 +1,15 @@
 'use client';
 
-import { ChevronDown, LogOut, Mail } from 'lucide-react';
-import Link from 'next/link';
-import { useTransition } from 'react';
-import { DEMO_OUTBOX_PATH } from '@/shared/lib/app-paths';
+import { ChevronDown } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { Avatar } from '@/shared/ui/avatar';
-import { Badge } from '@/shared/ui/badge';
-import {
-  Menu,
-  MenuContent,
-  MenuHeader,
-  MenuItem,
-  MenuLinkItem,
-  MenuSeparator,
-  MenuTrigger,
-} from '@/shared/ui/menu';
-import { signOutAction } from '../api/actions';
 import type { SessionUser } from '@/shared/auth/session-user';
+import { useLazyPopup } from '@/shared/ui/use-lazy-popup';
+import { ROLE_LABELS } from '../lib/role-labels';
 
-export const ROLE_LABELS = { patient: 'Patient', doctor: 'Doctor' } as const;
+const loadPopup = () => import('./user-menu-popup');
+const UserMenuPopup = lazy(loadPopup);
 
 /**
  * Account control (desktop): who is signed in, the demo outbox and sign out. `pill` sits on
@@ -34,11 +24,12 @@ export function UserMenu({
   appearance?: 'pill' | 'sidebar';
   className?: string;
 }) {
-  const [isSigningOut, startSignOut] = useTransition();
+  const { buttonProps, hasOpened, popup } = useLazyPopup('menu', loadPopup);
 
   return (
-    <Menu>
-      <MenuTrigger
+    <>
+      <button
+        {...buttonProps}
         // The pill shows only the name, so it is named in full; the sidebar's text is the name.
         aria-label={appearance === 'pill' ? `Account: ${user.name}` : undefined}
         className={cn(
@@ -66,24 +57,16 @@ export function UserMenu({
           </span>
         )}
         <ChevronDown aria-hidden className="size-4 shrink-0" />
-      </MenuTrigger>
-      <MenuContent align={appearance === 'pill' ? 'end' : 'start'}>
-        <MenuHeader>
-          <span className="font-medium">{user.name}</span>
-          <Badge tone="brand" className="justify-self-start">
-            {ROLE_LABELS[user.role]}
-          </Badge>
-        </MenuHeader>
-        <MenuSeparator />
-        <MenuLinkItem render={<Link href={DEMO_OUTBOX_PATH} />}>
-          <Mail aria-hidden />
-          Demo outbox
-        </MenuLinkItem>
-        <MenuItem disabled={isSigningOut} onClick={() => startSignOut(() => signOutAction())}>
-          <LogOut aria-hidden />
-          {isSigningOut ? 'Signing out…' : 'Sign out'}
-        </MenuItem>
-      </MenuContent>
-    </Menu>
+      </button>
+      {hasOpened && (
+        <Suspense>
+          <UserMenuPopup
+            user={user}
+            popup={popup}
+            align={appearance === 'pill' ? 'end' : 'start'}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }

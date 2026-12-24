@@ -9,7 +9,6 @@ import { Temporal } from 'temporal-polyfill';
 import { CANCELLATION_WINDOW_HOURS } from '@/shared/config/policies';
 import { cn } from '@/shared/lib/cn';
 import { formatLongDate, formatShortDate, formatTime } from '@/shared/lib/format-date-time';
-import { Badge } from '@/shared/ui/badge';
 import { Button, buttonVariants } from '@/shared/ui/button';
 import { getInitialDay, getSlotDate, type SlotPickerDay } from '@/shared/lib/picker-week';
 import { slotPickerParsers } from '@/shared/lib/slot-picker-params';
@@ -20,8 +19,6 @@ export type BookingPanelProps = {
     slug: string;
     displayName: string;
     slotMinutes: number;
-    /** "statutory and private insurance". */
-    insuranceSummary: string;
   };
   timeZone: string;
   weekStart: string;
@@ -30,7 +27,6 @@ export type BookingPanelProps = {
   canGoForward: boolean;
   /** `error` when the week couldn't be loaded. */
   status: 'ready' | 'error';
-  className?: string;
 };
 
 /** The booking page for a chosen slot (a placeholder until the booking flow lands). */
@@ -39,7 +35,7 @@ export function getBookingHref(slug: string, slot: string): string {
 }
 
 /**
- * "Book an appointment" on the doctor profile: the slot picker, a summary of the chosen time
+ * The interactive part of the BookingCard on the doctor profile: the slot picker, a summary of the chosen time
  * and the way on to booking. The choice lives in the URL; changing week loads it from the
  * server, choosing a day or time only updates the URL.
  */
@@ -51,7 +47,6 @@ export function BookingPanel({
   canGoBack,
   canGoForward,
   status,
-  className,
 }: BookingPanelProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -79,25 +74,7 @@ export function BookingPanel({
   const slotTime = slotStart ? formatTime(slotStart, timeZone) : null;
 
   return (
-    <section
-      aria-labelledby="book-heading"
-      className={cn(
-        'grid gap-5 rounded-lg border border-border bg-surface-raised p-5 text-fg shadow-raised sm:p-6',
-        className,
-      )}
-    >
-      <div className="grid gap-1">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="book-heading" className="font-display text-2xl leading-tight text-fg">
-            Book an appointment
-          </h2>
-          <Badge className="mt-1">In person</Badge>
-        </div>
-        <p className="text-sm text-muted-fg">
-          {doctor.slotMinutes}-minute appointment · {doctor.insuranceSummary}
-        </p>
-      </div>
-
+    <>
       <SlotPicker
         days={days}
         weekStart={weekStart}
@@ -150,6 +127,6 @@ export function BookingPanel({
         <Check aria-hidden strokeWidth={2} className="size-4 shrink-0 text-brand-700" />
         No payment needed · free cancellation up to {CANCELLATION_WINDOW_HOURS} h before
       </p>
-    </section>
+    </>
   );
 }

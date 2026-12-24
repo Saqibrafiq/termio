@@ -1,31 +1,21 @@
 'use client';
 
-import { CalendarDays, Check, MapPin, SlidersHorizontal } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { CalendarDays, MapPin, SlidersHorizontal } from 'lucide-react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { Button } from '@/shared/ui/button';
-import { SegmentedControl } from '@/shared/ui/segmented-control';
-import { Select } from '@/shared/ui/select';
-import { Sheet, SheetContent, SheetFooterActions } from '@/shared/ui/sheet';
-import { Switch } from '@/shared/ui/switch';
 import type { Specialty } from '../api/queries';
-import { CLEARED_FILTERS, useDoctorSearch } from '../hooks/use-doctor-search';
-import { getDateLabel, type DateRange } from '../lib/date-options';
-import { countActiveFilters, type DoctorSearch } from '../lib/search-params';
-import { CITIES, INSURANCE_TYPES, LANGUAGES } from '../lib/search-options';
-import { DatePicker } from './date-picker';
+import { useDoctorSearch } from '../hooks/use-doctor-search';
+import { getDateLabel, type DateRange } from '../lib/date-label';
+import { countActiveFilters } from '../lib/search-params';
 
-type Draft = Pick<
-  DoctorSearch,
-  'specialty' | 'city' | 'date' | 'language' | 'insurance' | 'thisWeek'
->;
-
-const INSURANCE_OPTIONS = [{ value: 'any', label: 'Any' }, ...INSURANCE_TYPES] as const;
+const loadSheet = () => import('./mobile-filters-sheet');
+const MobileFiltersSheet = lazy(loadSheet);
 
 function HeroPill({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
+      onPointerDown={() => void loadSheet()}
       onClick={onClick}
       className={cn(
         'inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-on-hero/10 px-4 text-sm font-medium text-on-hero',
@@ -40,8 +30,8 @@ function HeroPill({ onClick, children }: { onClick: () => void; children: ReactN
 }
 
 /**
- * Phone filters: pills in the hero open one sheet with every filter. Changes stay a draft
- * until "Show doctors", so the results don't reload behind the sheet on every tap.
+ * Phone filters: pills in the hero open one sheet with every filter. The sheet's
+ * code loads on the first tap.
  */
 export function MobileFilters({
   dateRange,
@@ -50,28 +40,18 @@ export function MobileFilters({
   dateRange: DateRange;
   specialties: readonly Specialty[];
 }) {
-  const { search, updateSearch } = useDoctorSearch();
+  const { search } = useDoctorSearch();
   const [isOpen, setIsOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(search);
-  const fieldId = useId();
+  const [hasOpened, setHasOpened] = useState(false);
   const activeCount = countActiveFilters({ ...search, query: '' });
 
   function openSheet() {
-    setDraft(search);
+    setHasOpened(true);
     setIsOpen(true);
   }
 
-  function applyDraft() {
-    updateSearch(draft);
-    setIsOpen(false);
-  }
-
-  function changeDraft(changes: Partial<Draft>) {
-    setDraft((current) => ({ ...current, ...changes }));
-  }
-
   const whenLabel = search.date
-    ? getDateLabel(search.date, dateRange.today)
+    ? getDateLabel(search.date, dateRange)
     : search.thisWeek
       ? 'This week'
       : 'Any date';
@@ -101,129 +81,16 @@ export function MobileFilters({
         {whenLabel}
       </HeroPill>
 
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetContent
-          title="Filters"
-          footer={
-            <SheetFooterActions>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => setDraft({ ...CLEARED_FILTERS, language: [] })}
-              >
-                Reset
-              </Button>
-              <Button size="lg" onClick={applyDraft}>
-                Show doctors
-              </Button>
-            </SheetFooterActions>
-          }
-        >
-          <div className="grid gap-6">
-            <div className="grid gap-2">
-              <label htmlFor={`${fieldId}-specialty`} className="text-sm font-medium">
-                Specialty
-              </label>
-              <Select
-                id={`${fieldId}-specialty`}
-                value={draft.specialty ?? ''}
-                onChange={(event) => changeDraft({ specialty: event.target.value || null })}
-              >
-                <option value="">All specialties</option>
-                {specialties.map((specialty) => (
-                  <option key={specialty.slug} value={specialty.slug}>
-                    {specialty.name}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            <div className="grid gap-2">
-              <label htmlFor={`${fieldId}-city`} className="text-sm font-medium">
-                City
-              </label>
-              <Select
-                id={`${fieldId}-city`}
-                value={draft.city ?? ''}
-                onChange={(event) =>
-                  changeDraft({ city: CITIES.find((city) => city === event.target.value) ?? null })
-                }
-              >
-                <option value="">All cities</option>
-                {CITIES.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            <fieldset className="grid gap-2">
-              <legend className="mb-2 text-sm font-medium">Available on</legend>
-              <DatePicker
-                value={draft.date ?? ''}
-                range={dateRange}
-                onValueChange={(value) => changeDraft({ date: value === '' ? null : value })}
-              />
-            </fieldset>
-
-            <fieldset className="grid gap-2">
-              <legend className="mb-2 text-sm font-medium">Language</legend>
-              <div className="flex flex-wrap gap-2">
-                {LANGUAGES.map((language) => {
-                  const isSelected = draft.language.includes(language.code);
-                  return (
-                    <button
-                      key={language.code}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() =>
-                        changeDraft({
-                          language: isSelected
-                            ? draft.language.filter((code) => code !== language.code)
-                            : [...draft.language, language.code],
-                        })
-                      }
-                      className={cn(
-                        'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm',
-                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-                        isSelected
-                          ? 'border-brand-500 bg-brand-50 font-medium text-brand-700'
-                          : 'border-border bg-surface-raised text-fg',
-                      )}
-                    >
-                      {isSelected && <Check aria-hidden strokeWidth={2} className="size-4" />}
-                      {language.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <div className="grid gap-2">
-              <span aria-hidden className="text-sm font-medium">
-                Insurance
-              </span>
-              <SegmentedControl
-                label="Insurance"
-                options={INSURANCE_OPTIONS}
-                value={draft.insurance ?? 'any'}
-                onValueChange={(value) =>
-                  changeDraft({
-                    insurance: INSURANCE_TYPES.find((type) => type.value === value)?.value ?? null,
-                  })
-                }
-              />
-            </div>
-
-            <Switch
-              label="Available this week"
-              checked={draft.thisWeek}
-              onCheckedChange={(isChecked) => changeDraft({ thisWeek: isChecked })}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
+      {hasOpened && (
+        <Suspense>
+          <MobileFiltersSheet
+            isOpen={isOpen}
+            onOpenChange={setIsOpen}
+            dateRange={dateRange}
+            specialties={specialties}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

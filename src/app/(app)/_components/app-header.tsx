@@ -34,16 +34,11 @@ async function AccountControls() {
       <UserMenu user={user} className="max-md:hidden" />
       <AccountSheet
         user={user}
-        trigger={
-          <button
-            type="button"
-            aria-label={`Account: ${user.name}`}
-            className="cursor-pointer rounded-full focus-visible:outline-on-hero md:hidden"
-          >
-            <Avatar name={user.name} className="size-11 text-base" />
-          </button>
-        }
-      />
+        aria-label={`Account: ${user.name}`}
+        className="cursor-pointer rounded-full focus-visible:outline-on-hero md:hidden"
+      >
+        <Avatar name={user.name} className="size-11 text-base" />
+      </AccountSheet>
     </>
   );
 }

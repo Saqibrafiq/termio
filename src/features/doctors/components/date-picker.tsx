@@ -2,7 +2,7 @@
 
 import { cn } from '@/shared/lib/cn';
 import { Calendar } from '@/shared/ui/calendar';
-import { getTomorrow, type DateRange } from '../lib/date-options';
+import { type DateRange } from '../lib/date-label';
 import { ANY_TIME, THIS_WEEK } from '../lib/when-value';
 
 export type DatePickerProps = {
@@ -29,7 +29,7 @@ export function DatePicker({
   const quickChoices = [
     { value: ANY_TIME, label: 'Any date' },
     { value: range.today, label: 'Today' },
-    { value: getTomorrow(range.today), label: 'Tomorrow' },
+    { value: range.tomorrow, label: 'Tomorrow' },
     ...(includeThisWeek ? [{ value: THIS_WEEK, label: 'This week' }] : []),
   ];
   const isDate = value !== ANY_TIME && value !== THIS_WEEK;

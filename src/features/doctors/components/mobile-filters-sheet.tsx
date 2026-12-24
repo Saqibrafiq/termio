@@ -1,0 +1,185 @@
+'use client';
+
+import { Check } from 'lucide-react';
+import { useId, useState } from 'react';
+import { cn } from '@/shared/lib/cn';
+import { Button } from '@/shared/ui/button';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
+import { Select } from '@/shared/ui/select';
+import { LazySheet, SheetContent, SheetFooterActions } from '@/shared/ui/sheet';
+import { Switch } from '@/shared/ui/switch';
+import type { Specialty } from '../api/queries';
+import { CLEARED_FILTERS, useDoctorSearch } from '../hooks/use-doctor-search';
+import type { DateRange } from '../lib/date-label';
+import type { DoctorSearch } from '../lib/search-params';
+import { CITIES, INSURANCE_TYPES, LANGUAGES } from '../lib/search-options';
+import { DatePicker } from './date-picker';
+
+type Draft = Pick<
+  DoctorSearch,
+  'specialty' | 'city' | 'date' | 'language' | 'insurance' | 'thisWeek'
+>;
+
+const INSURANCE_OPTIONS = [{ value: 'any', label: 'Any' }, ...INSURANCE_TYPES] as const;
+
+/**
+ * Every filter in one sheet; loaded on the first tap. Changes stay a draft until "Show
+ * doctors", so the results don't reload behind the sheet on every tap.
+ */
+export default function MobileFiltersSheet({
+  isOpen,
+  onOpenChange,
+  dateRange,
+  specialties,
+}: {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  dateRange: DateRange;
+  specialties: readonly Specialty[];
+}) {
+  const { search, updateSearch } = useDoctorSearch();
+  const [draft, setDraft] = useState<Draft>(search);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  const fieldId = useId();
+
+  // Every opening starts from the filters in the URL.
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setDraft(search);
+  }
+
+  function applyDraft() {
+    updateSearch(draft);
+    onOpenChange(false);
+  }
+
+  function changeDraft(changes: Partial<Draft>) {
+    setDraft((current) => ({ ...current, ...changes }));
+  }
+
+  return (
+    <LazySheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent
+        title="Filters"
+        footer={
+          <SheetFooterActions>
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => setDraft({ ...CLEARED_FILTERS, language: [] })}
+            >
+              Reset
+            </Button>
+            <Button size="lg" onClick={applyDraft}>
+              Show doctors
+            </Button>
+          </SheetFooterActions>
+        }
+      >
+        <div className="grid gap-6">
+          <div className="grid gap-2">
+            <label htmlFor={`${fieldId}-specialty`} className="text-sm font-medium">
+              Specialty
+            </label>
+            <Select
+              id={`${fieldId}-specialty`}
+              value={draft.specialty ?? ''}
+              onChange={(event) => changeDraft({ specialty: event.target.value || null })}
+            >
+              <option value="">All specialties</option>
+              {specialties.map((specialty) => (
+                <option key={specialty.slug} value={specialty.slug}>
+                  {specialty.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="grid gap-2">
+            <label htmlFor={`${fieldId}-city`} className="text-sm font-medium">
+              City
+            </label>
+            <Select
+              id={`${fieldId}-city`}
+              value={draft.city ?? ''}
+              onChange={(event) =>
+                changeDraft({ city: CITIES.find((city) => city === event.target.value) ?? null })
+              }
+            >
+              <option value="">All cities</option>
+              {CITIES.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium">Available on</legend>
+            <DatePicker
+              value={draft.date ?? ''}
+              range={dateRange}
+              onValueChange={(value) => changeDraft({ date: value === '' ? null : value })}
+            />
+          </fieldset>
+
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium">Language</legend>
+            <div className="flex flex-wrap gap-2">
+              {LANGUAGES.map((language) => {
+                const isSelected = draft.language.includes(language.code);
+                return (
+                  <button
+                    key={language.code}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() =>
+                      changeDraft({
+                        language: isSelected
+                          ? draft.language.filter((code) => code !== language.code)
+                          : [...draft.language, language.code],
+                      })
+                    }
+                    className={cn(
+                      'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
+                      isSelected
+                        ? 'border-brand-500 bg-brand-50 font-medium text-brand-700'
+                        : 'border-border bg-surface-raised text-fg',
+                    )}
+                  >
+                    {isSelected && <Check aria-hidden strokeWidth={2} className="size-4" />}
+                    {language.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="grid gap-2">
+            <span aria-hidden className="text-sm font-medium">
+              Insurance
+            </span>
+            <SegmentedControl
+              label="Insurance"
+              options={INSURANCE_OPTIONS}
+              value={draft.insurance ?? 'any'}
+              onValueChange={(value) =>
+                changeDraft({
+                  insurance: INSURANCE_TYPES.find((type) => type.value === value)?.value ?? null,
+                })
+              }
+            />
+          </div>
+
+          <Switch
+            label="Available this week"
+            checked={draft.thisWeek}
+            onCheckedChange={(isChecked) => changeDraft({ thisWeek: isChecked })}
+          />
+        </div>
+      </SheetContent>
+    </LazySheet>
+  );
+}

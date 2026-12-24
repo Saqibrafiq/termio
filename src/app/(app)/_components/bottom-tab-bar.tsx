@@ -79,15 +79,10 @@ export function BottomTabBarView({
         })}
         <li className="flex flex-1">
           {user ? (
-            <AccountSheet
-              user={user}
-              trigger={
-                <button type="button" className={cn(tabClasses, 'text-muted-fg')}>
-                  <TabIcon icon={UserRound} isActive={false} />
-                  Account
-                </button>
-              }
-            />
+            <AccountSheet user={user} className={cn(tabClasses, 'text-muted-fg')}>
+              <TabIcon icon={UserRound} isActive={false} />
+              Account
+            </AccountSheet>
           ) : (
             <Link
               href="/login"

@@ -1,6 +1,6 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Suspense } from 'react';
-import { Toaster } from '@/shared/ui/toaster';
+import { LazyToaster } from '@/shared/ui/lazy-toaster';
 import { AppFooter } from './_components/app-footer';
 import { BottomTabBarView } from './_components/bottom-tab-bar';
 import { DemoBanner } from './_components/demo-banner';
@@ -29,7 +29,7 @@ export default function AppLayout({ children, modal }: LayoutProps<'/'>) {
         <SessionTabBar />
       </Suspense>
       {/* On phones, toasts sit above the tab bar. */}
-      <Toaster mobileOffset={{ bottom: 'calc(6rem + env(safe-area-inset-bottom))' }} />
+      <LazyToaster mobileOffset={{ bottom: 'calc(6rem + env(safe-area-inset-bottom))' }} />
     </NuqsAdapter>
   );
 }

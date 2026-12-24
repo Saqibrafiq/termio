@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { useMediaQuery } from '@/shared/lib/use-media-query';
 import { IconButton } from './icon-button';
 import { backdropClasses, overlayTitleClasses } from './overlay-styles';
+import { useHasMounted } from './use-lazy-popup';
 
 /** Matches Tailwind's `sm` breakpoint, where the sheet moves from the bottom to the right. */
 const SIDE_SHEET_QUERY = '(min-width: 40rem)';
@@ -21,6 +22,15 @@ export type SheetProps = Omit<Drawer.Root.Props, 'swipeDirection'>;
 export function Sheet(props: SheetProps) {
   const isSideSheet = useMediaQuery(SIDE_SHEET_QUERY);
   return <Drawer.Root swipeDirection={isSideSheet ? 'right' : 'down'} {...props} />;
+}
+
+/**
+ * A controlled sheet for code that loads when it is first opened. It mounts closed and opens
+ * right after, so the first opening slides in like every other one.
+ */
+export function LazySheet({ open, ...props }: SheetProps) {
+  const hasMounted = useHasMounted();
+  return <Sheet open={open && hasMounted} {...props} />;
 }
 
 export const SheetTrigger = Drawer.Trigger;

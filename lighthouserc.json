@@ -3,10 +3,15 @@
     "collect": {
       "startServerCommand": "pnpm start --port 3300",
       "startServerReadyPattern": "Ready",
-      "url": ["http://localhost:3300/"],
+      "url": [
+        "http://localhost:3300/",
+        "http://localhost:3300/doctors",
+        "http://localhost:3300/doctors/lena-hoffmann"
+      ],
       "numberOfRuns": 3
     },
     "assert": {
+      "aggregationMethod": "median",
       "assertions": {
         "categories:performance": ["error", { "minScore": 0.95 }],
         "categories:accessibility": ["error", { "minScore": 1 }],

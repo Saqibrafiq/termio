@@ -40,16 +40,11 @@ async function HeaderActions() {
       </Link>
       <AccountSheet
         user={user}
-        trigger={
-          <button
-            type="button"
-            aria-label={`Account: ${user.name}`}
-            className="cursor-pointer rounded-full focus-visible:outline-on-hero md:hidden"
-          >
-            <Avatar name={user.name} className="size-14 text-lg" />
-          </button>
-        }
-      />
+        aria-label={`Account: ${user.name}`}
+        className="cursor-pointer rounded-full focus-visible:outline-on-hero md:hidden"
+      >
+        <Avatar name={user.name} className="size-14 text-lg" />
+      </AccountSheet>
     </>
   );
 }
