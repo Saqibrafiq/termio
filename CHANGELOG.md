@@ -56,6 +56,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - Choosing a date in the search is now a month calendar with quick choices (Any date, Today, Tomorrow, and This week in the hero) instead of a list of dates, in the hero search, the Date filter and the phone filters sheet. Any day up to the 60-day booking horizon can be picked, also with the keyboard.
 - The phone bottom sheet can be swiped down to close again, and the loading results no longer trip an accessibility check.
 
+### Fixed
+
+- The availability page no longer runs off the screen: weekly hours fit their card from 320px phones to wide screens, the two-column layout starts at 1280px, and the time off dates stack when there is no room for both.
+- On the narrowest phones the booking day strip shows one-letter weekdays instead of letting the names run together.
+- A new end-to-end check loads every screen at five widths from 320px to 1280px and fails if any page scrolls sideways.
+
 ### Removed
 
 - The 2021 Create React App version. It remains available at tag `v1-2021`.

@@ -12,7 +12,6 @@ import {
   previewAvailabilityChange,
   saveAvailabilitySchema,
   suggestNextRange,
-  summarizeDay,
   toDayHours,
   toTimeOffRange,
   type AvailabilitySettings,
@@ -77,20 +76,6 @@ describe('weekly hours in the editor', () => {
       start: '13:00',
       end: '17:00',
     });
-  });
-
-  it('summarizes a day', () => {
-    expect(
-      summarizeDay({
-        weekday: 1,
-        isOpen: true,
-        ranges: [
-          { start: '08:00', end: '12:00' },
-          { start: '14:00', end: '18:00' },
-        ],
-      }),
-    ).toBe('08:00–12:00 · 14:00–18:00');
-    expect(summarizeDay({ weekday: 6, isOpen: false, ranges: [] })).toBe('Unavailable');
   });
 
   it('counts the slots on the longest day', () => {

@@ -372,12 +372,6 @@ export function countSlotsOnFullDay(days: readonly DayHours[], slotMinutes: numb
   return longest;
 }
 
-/** "08:00–12:00 · 14:00–18:00", or "Unavailable". */
-export function summarizeDay(day: DayHours): string {
-  if (!day.isOpen || day.ranges.length === 0) return 'Unavailable';
-  return day.ranges.map((range) => `${range.start}–${range.end}`).join(' · ');
-}
-
 /** "Fri 5 Mar", "Mon 22 – Fri 26 Feb" or "Fri 26 Feb – Tue 2 Mar" for a stretch of time off. */
 export function formatTimeOffDates({ from, to }: { from: string; to: string }): string {
   if (from === to) return formatShortDate(from);
