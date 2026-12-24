@@ -1,27 +1,15 @@
 'use client';
 
-import { ArrowRight, CalendarDays, MapPin, Search } from 'lucide-react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowRight, MapPin, Search } from 'lucide-react';
+import type { FormEvent, ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import type { Specialty } from '../api/queries';
 import { useDoctorSearch } from '../hooks/use-doctor-search';
-import { getDateLabel, type DateRange } from '../lib/date-options';
+import type { DateRange } from '../lib/date-label';
 import { CITIES } from '../lib/search-options';
-import { ANY_TIME, getWhenValue, parseWhenValue, THIS_WEEK } from '../lib/when-value';
-import { DatePicker } from './date-picker';
+import { ANY_TIME, getWhenValue, parseWhenValue } from '../lib/when-value';
 import { MobileFilters } from './mobile-filters';
-
-export function getWhenLabel(value: string, today: string): string {
-  if (value === ANY_TIME) return 'Any date';
-  if (value === THIS_WEEK) return 'This week';
-  return getDateLabel(value, today);
-}
-
-const segmentClasses = cn(
-  'flex min-w-0 flex-1 items-center gap-3 rounded-full px-4 py-2',
-  '[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-brand-700',
-);
+import { segmentClasses, WhenSegment } from './when-segment';
 
 function Segment({
   icon,
@@ -52,45 +40,6 @@ function Segment({
         {children}
       </div>
     </div>
-  );
-}
-
-/**
- * "When": a button that opens quick choices and a calendar. The choice waits in a hidden field
- * for the Search button, like the other segments.
- */
-function WhenSegment({ initialValue, range }: { initialValue: string; range: DateRange }) {
-  const [value, setValue] = useState(initialValue);
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <input type="hidden" name="date" value={value} />
-      <PopoverTrigger
-        className={cn(
-          segmentClasses,
-          'cursor-pointer text-left hover:bg-surface-2 max-md:hidden',
-          'focus-visible:outline-2 focus-visible:outline-brand-600 data-popup-open:bg-surface-2',
-        )}
-      >
-        <CalendarDays aria-hidden strokeWidth={1.75} />
-        <span className="grid min-w-0 flex-1">
-          <span className="text-xs font-medium text-fg">When</span>{' '}
-          <span className="truncate text-base text-fg">{getWhenLabel(value, range.today)}</span>
-        </span>
-      </PopoverTrigger>
-      <PopoverContent aria-label="Choose a date" align="end" sideOffset={12} className="w-88">
-        <DatePicker
-          value={value}
-          range={range}
-          includeThisWeek
-          onValueChange={(next) => {
-            setValue(next);
-            setIsOpen(false);
-          }}
-        />
-      </PopoverContent>
-    </Popover>
   );
 }
 

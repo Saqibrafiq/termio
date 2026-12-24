@@ -2,7 +2,7 @@
 
 import { Drawer } from '@base-ui/react/drawer';
 import { X } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useMediaQuery } from '@/shared/lib/use-media-query';
 import { IconButton } from './icon-button';
@@ -21,6 +21,19 @@ export type SheetProps = Omit<Drawer.Root.Props, 'swipeDirection'>;
 export function Sheet(props: SheetProps) {
   const isSideSheet = useMediaQuery(SIDE_SHEET_QUERY);
   return <Drawer.Root swipeDirection={isSideSheet ? 'right' : 'down'} {...props} />;
+}
+
+/**
+ * A controlled sheet for code that loads when it is first opened. It mounts closed and opens
+ * right after, so the first opening slides in like every other one.
+ */
+export function LazySheet({ open, ...props }: SheetProps) {
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsMounted(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <Sheet open={open && isMounted} {...props} />;
 }
 
 export const SheetTrigger = Drawer.Trigger;
