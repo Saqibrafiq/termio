@@ -15,7 +15,7 @@ Termio is a portfolio demo. A reviewer should see it working within seconds, wit
   - `signInDemoDoctor` signs in to the shared demo doctor account that the seed creates (Dr. Lena Hoffmann).
 - Email/password sign-in and social providers are off. The only secret is `BETTER_AUTH_SECRET`, which signs session cookies. Sessions last 24 hours.
 - `proxy.ts` only redirects visitors without a session cookie away from protected routes. Real checks happen in pages (`requireRole`) and in every Server Action (session, role and ownership).
-- A nightly cron (Phase 7) deletes demo patients older than 24 hours, with their appointments and sessions, and re-seeds the demo doctor's week.
+- A nightly job deletes demo patients older than 24 hours, with their appointments and sessions, and re-seeds the demo doctor's week. Added in Phase 7: `GET /api/cron/reset-demo` (`src/shared/db/reset-demo.ts`), called at 02:00 UTC by the `reset-demo` GitHub Actions workflow. It runs from GitHub Actions like the hourly reminders, since Vercel's free plan runs crons only once a day and one scheduler is simpler. It leaves patients from the last 24 hours and their bookings alone, and also moves the other doctors' time off forward and deletes old rate-limit windows, outbox emails and expired sessions.
 
 ## Alternatives
 

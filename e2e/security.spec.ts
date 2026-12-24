@@ -50,3 +50,13 @@ test('the demo login refuses an address after ten sign-ins in ten minutes', asyn
   ).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('the demo reset refuses requests without the cron secret', async ({ request }) => {
+  // The authorized reset is covered by integration tests; here it would change data that
+  // other tests running in parallel rely on.
+  expect((await request.get('/api/cron/reset-demo')).status()).toBe(401);
+  const wrongSecret = await request.get('/api/cron/reset-demo', {
+    headers: { authorization: 'Bearer not-the-secret' },
+  });
+  expect(wrongSecret.status()).toBe(401);
+});
