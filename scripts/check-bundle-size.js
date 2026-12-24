@@ -14,7 +14,7 @@ const LIMITS_IN_KB = {
 const buildDirectory = path.join(import.meta.dirname, '..', '.next');
 
 function getScriptPaths(html) {
-  const tags = html.match(/<script\b[^>]*>/g) ?? [];
+  const tags = html.match(/<script\b[^>]*>/gi) ?? [];
   const sources = tags
     // Only browsers without module support load these polyfills.
     .filter((tag) => !/\bnomodule\b/i.test(tag))
