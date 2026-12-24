@@ -1,0 +1,36 @@
+name: reset-demo
+
+# Resets the demo every night at 02:00 UTC (03:00 in Berlin in winter): deletes demo
+# patients older than 24 hours and restores Dr. Hoffmann's week (see src/shared/db/reset-demo.ts).
+# Needs the repository variable SITE_URL (e.g. https://termio.example) and the secret
+# CRON_SECRET (the same value as the deployment's CRON_SECRET). Until both exist, it skips.
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: reset-demo
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reset the demo
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::SITE_URL or CRON_SECRET is not set yet; skipping."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --retry 2 --retry-all-errors \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$SITE_URL/api/cron/reset-demo"
