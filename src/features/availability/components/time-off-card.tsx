@@ -147,88 +147,94 @@ export function TimeOffCard({
         </ul>
       )}
 
-      <fieldset className="grid gap-4 border-t border-border pt-5">
-        <legend className="float-left mb-4 text-lg font-medium">Add time off</legend>
-        <div className="clear-left grid grid-cols-2 gap-3">
-          <DateField
-            label="From"
-            value={draft.from}
-            today={today}
-            min={today}
-            max={lastDay}
-            isInvalid={error !== null && draft.from === ''}
-            describedBy={error ? errorId : undefined}
-            onValueChange={(from) => {
-              setDraft((current) => ({
-                ...current,
-                from,
-                to: current.to === '' || current.to < from ? from : current.to,
-              }));
-              setError(null);
-            }}
-          />
-          <DateField
-            label="To"
-            value={draft.to}
-            today={today}
-            min={draft.from || today}
-            max={lastDay}
-            isInvalid={error !== null && draft.to === ''}
-            describedBy={error ? errorId : undefined}
-            onValueChange={(to) => {
-              setDraft((current) => ({ ...current, to }));
-              setError(null);
-            }}
-          />
-        </div>
-        <div className="grid gap-2">
-          <label htmlFor={reasonId} className="text-sm text-muted-fg">
-            Reason (only you see this)
-          </label>
-          <Input
-            id={reasonId}
-            value={draft.reason}
-            maxLength={TIME_OFF_REASON_MAX_LENGTH}
-            placeholder="For example: medical conference"
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, reason: event.target.value }))
-            }
-          />
-        </div>
-        {error && (
-          <p id={errorId} className="text-sm text-danger-700">
-            {error}
-          </p>
-        )}
-        {bookedInside.length > 0 && (
-          <div className="grid gap-3">
-            <Alert
-              tone="warning"
-              announce="polite"
-              title={`${bookedInside.length} booked ${bookedInside.length === 1 ? 'appointment falls' : 'appointments fall'} inside this time off`}
-            >
-              <p>They will not be cancelled automatically.</p>
-              <ul className="mt-1 grid gap-0.5">
-                {bookedInside.slice(0, 5).map((visit) => (
-                  <li key={visit.id}>{describeVisit(visit, timeZone)}</li>
-                ))}
-                {bookedInside.length > 5 && <li>and {bookedInside.length - 5} more</li>}
-              </ul>
-            </Alert>
-            <Link
-              href={`/doctor/week?week=${getWeekOf(bookedInside[0]!.start, timeZone)}`}
-              className="flex w-fit items-center gap-2 rounded-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600"
-            >
-              Review these appointments
-              <ArrowRight aria-hidden strokeWidth={1.75} className="size-4" />
-            </Link>
+      {/* The fieldset stays a plain block and an inner div does the grid: in Chromium phone
+          emulation, taps on the fields inside a grid fieldset landed on the fieldset instead. */}
+      <div className="border-t border-border pt-5">
+        <fieldset className="min-w-0">
+          <legend className="pb-4 text-lg font-medium">Add time off</legend>
+          <div className="grid gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              <DateField
+                label="From"
+                value={draft.from}
+                today={today}
+                min={today}
+                max={lastDay}
+                isInvalid={error !== null && draft.from === ''}
+                describedBy={error ? errorId : undefined}
+                onValueChange={(from) => {
+                  setDraft((current) => ({
+                    ...current,
+                    from,
+                    to: current.to === '' || current.to < from ? from : current.to,
+                  }));
+                  setError(null);
+                }}
+              />
+              <DateField
+                label="To"
+                value={draft.to}
+                today={today}
+                min={draft.from || today}
+                max={lastDay}
+                isInvalid={error !== null && draft.to === ''}
+                describedBy={error ? errorId : undefined}
+                onValueChange={(to) => {
+                  setDraft((current) => ({ ...current, to }));
+                  setError(null);
+                }}
+              />
+            </div>
+            <div className="grid gap-2">
+              <label htmlFor={reasonId} className="text-sm text-muted-fg">
+                Reason (only you see this)
+              </label>
+              <Input
+                id={reasonId}
+                value={draft.reason}
+                maxLength={TIME_OFF_REASON_MAX_LENGTH}
+                placeholder="For example: medical conference"
+                onChange={(event) =>
+                  setDraft((current) => ({ ...current, reason: event.target.value }))
+                }
+              />
+            </div>
+            {error && (
+              <p id={errorId} className="text-sm text-danger-700">
+                {error}
+              </p>
+            )}
+            {bookedInside.length > 0 && (
+              <div className="grid gap-3">
+                <Alert
+                  tone="warning"
+                  announce="polite"
+                  title={`${bookedInside.length} booked ${bookedInside.length === 1 ? 'appointment falls' : 'appointments fall'} inside this time off`}
+                >
+                  <p>They will not be cancelled automatically.</p>
+                  <ul className="mt-1 grid gap-0.5">
+                    {bookedInside.slice(0, 5).map((visit) => (
+                      <li key={visit.id}>{describeVisit(visit, timeZone)}</li>
+                    ))}
+                    {bookedInside.length > 5 && <li>and {bookedInside.length - 5} more</li>}
+                  </ul>
+                </Alert>
+                <Link
+                  href={`/doctor/week?week=${getWeekOf(bookedInside[0]!.start, timeZone)}`}
+                  className="flex w-fit items-center gap-2 rounded-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600"
+                >
+                  Review these appointments
+                  <ArrowRight aria-hidden strokeWidth={1.75} className="size-4" />
+                </Link>
+              </div>
+            )}
+            <Button type="button" variant="secondary" size="lg" onClick={handleAdd}>
+              <Plus aria-hidden />
+              Add time off
+            </Button>
           </div>
-        )}
-        <Button type="button" variant="secondary" size="lg" onClick={handleAdd}>
-          <Plus aria-hidden />
-          Add time off
-        </Button>
-      </fieldset>
+        </fieldset>
+      </div>
     </Card>
   );
 }

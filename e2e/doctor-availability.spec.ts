@@ -35,10 +35,7 @@ async function continueAsDoctor(page: Page) {
 
 async function pickDate(page: Page, field: 'From' | 'To', isoDate: string) {
   const trigger = page.getByRole('button', { name: new RegExp(`^${field} `) });
-  // With the keyboard, as a keyboard user would: in CI's phone emulation a tap on the field
-  // kept missing it (the click landed on its wrapper), which never happened locally.
-  await trigger.focus();
-  await page.keyboard.press('Enter');
+  await trigger.click();
   const popover = page.getByRole('dialog', { name: field });
   const day = popover.getByRole('button', { name: longDate(isoDate), exact: true });
   for (let month = 0; month < 3 && !(await day.isVisible()); month += 1) {
