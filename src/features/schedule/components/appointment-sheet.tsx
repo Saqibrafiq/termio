@@ -9,6 +9,7 @@ import {
   formatShortDate,
   formatTime,
 } from '@/shared/lib/format-date-time';
+import { getMainFocusTarget } from '@/shared/lib/move-focus';
 import { Alert } from '@/shared/ui/alert';
 import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
@@ -61,7 +62,15 @@ function StatusBadge({ entry }: { entry: ScheduleEntry }) {
   );
 }
 
-function CancelForm({ entry, onCancelled }: { entry: ScheduleEntry; onCancelled: () => void }) {
+function CancelForm({
+  entry,
+  onCancelled,
+  onKeep,
+}: {
+  entry: ScheduleEntry;
+  onCancelled: () => void;
+  onKeep: () => void;
+}) {
   const [reason, setReason] = useState<DoctorCancelReason>('unavailable');
   const [message, setMessage] = useState('');
   const [failure, setFailure] = useState<Extract<DoctorCancelResult, { ok: false }> | null>(null);
@@ -142,7 +151,7 @@ function CancelForm({ entry, onCancelled }: { entry: ScheduleEntry; onCancelled:
         They get your message and a link to book a new time.
       </Alert>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:*:flex-1">
-        <Button type="button" variant="secondary" size="lg" onClick={onCancelled}>
+        <Button type="button" variant="secondary" size="lg" onClick={onKeep}>
           Keep appointment
         </Button>
         <Button type="submit" variant="danger" size="lg" isLoading={isPending}>
@@ -173,7 +182,12 @@ export function AppointmentSheet({
   const [shown, setShown] = useState<ScheduleEntry | null>(entry);
   if (entry && entry !== shown) setShown(entry);
 
+  const hasCancelledRef = useRef(false);
   const close = () => void setOpenId(null);
+  function handleCancelled() {
+    hasCancelledRef.current = true;
+    close();
+  }
   const canCancel =
     shown !== null &&
     shown.status === 'booked' &&
@@ -181,7 +195,15 @@ export function AppointmentSheet({
 
   return (
     <Sheet open={entry !== null} onOpenChange={(isOpen) => !isOpen && close()}>
-      <SheetContent title="Appointment">
+      <SheetContent
+        title="Appointment"
+        // A cancelled appointment leaves the schedule, and its button with it.
+        finalFocus={() => {
+          const target = hasCancelledRef.current ? getMainFocusTarget() : true;
+          hasCancelledRef.current = false;
+          return target;
+        }}
+      >
         {shown && (
           <div className="grid gap-6">
             <div className="flex items-start gap-4">
@@ -207,7 +229,14 @@ export function AppointmentSheet({
                   : 'First visit'}
               </DetailRow>
             </dl>
-            {canCancel && <CancelForm key={shown.id} entry={shown} onCancelled={close} />}
+            {canCancel && (
+              <CancelForm
+                key={shown.id}
+                entry={shown}
+                onCancelled={handleCancelled}
+                onKeep={close}
+              />
+            )}
           </div>
         )}
       </SheetContent>

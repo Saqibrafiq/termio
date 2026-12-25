@@ -57,6 +57,7 @@ export function BottomTabBarView({
   return (
     <nav
       aria-label="Main"
+      data-bottom-tab-bar
       // Read by the error reports (shared/monitoring). Left out while the session is loading.
       data-user-role={pathname === null ? undefined : (user?.role ?? 'signed-out')}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-raised pb-[env(safe-area-inset-bottom)] md:hidden"

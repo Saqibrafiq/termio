@@ -2,6 +2,7 @@
 
 import { Info, X } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
+import { getMainFocusTarget } from '@/shared/lib/move-focus';
 import { IconButton } from '@/shared/ui/icon-button';
 
 const STORAGE_KEY = 'termio-demo-banner-dismissed';
@@ -28,6 +29,7 @@ function dismiss() {
     // Storage can be blocked; the banner then hides until the next page load.
   }
   hiddenWithoutStorage = true;
+  getMainFocusTarget()?.focus({ preventScroll: true });
   for (const listener of listeners) listener();
 }
 

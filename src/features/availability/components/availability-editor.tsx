@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { SLOT_LENGTH_OPTIONS_MINUTES } from '@/shared/config/policies';
 import type { ActionFailure } from '@/shared/lib/action-result';
-import { cn } from '@/shared/lib/cn';
+import { getMainFocusTarget } from '@/shared/lib/move-focus';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
@@ -162,6 +162,8 @@ export function AvailabilityEditor({
   }
 
   function handleDiscard() {
+    // The unsaved-changes bar goes away, and its buttons with it.
+    getMainFocusTarget()?.focus({ preventScroll: true });
     setDraft(toDraft(settings));
     setFailure(null);
   }
@@ -188,6 +190,7 @@ export function AvailabilityEditor({
         setFailure({ message: result.message, errors: [] });
         return;
       }
+      getMainFocusTarget()?.focus({ preventScroll: true });
       setFailure(null);
       toast.success('Availability saved', {
         description: impact
@@ -198,7 +201,7 @@ export function AvailabilityEditor({
   }
 
   return (
-    <div className={cn('grid grid-cols-1 gap-6', isDirty && 'pb-24')}>
+    <div className="grid grid-cols-1 gap-6">
       {failure && (
         <div ref={summaryRef} tabIndex={-1} className="focus:outline-none">
           <Alert tone="danger" title={failure.message} announce="assertive">
@@ -276,9 +279,14 @@ export function AvailabilityEditor({
         </div>
       </div>
 
+      {/* Always there, so screen readers notice the text changing. */}
+      <p aria-live="polite" className="sr-only">
+        {isDirty && `Not saved yet: ${changes.join(', ')}.`}
+      </p>
       {isDirty && (
         <section
           aria-label="Unsaved changes"
+          data-unsaved-bar
           className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-3xl items-center gap-3 rounded-xl bg-fg py-2.5 pr-2.5 pl-5 text-surface shadow-raised md:bottom-6 md:left-64 md:mr-auto md:ml-auto"
         >
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-accent-400" />

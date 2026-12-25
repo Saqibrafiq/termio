@@ -18,7 +18,21 @@ export type BookingDialogProps =
  * Booking as a modal over the doctor profile (intercepted `/book/[slug]`): centred on larger
  * screens, a bottom sheet on phones. Closing goes back to the profile, where the time is kept.
  */
-export function BookingDialog({ form, notice }: BookingDialogProps) {
+export function BookingDialog(props: BookingDialogProps) {
+  // The router keeps a closed modal in memory, with its state, and shows it again when the same
+  // time is opened once more. Each opening gets a fresh dialog, or it would come back closed.
+  const [opening, setOpening] = useState(0);
+  const wasHiddenRef = useRef(false);
+  useEffect(() => {
+    if (wasHiddenRef.current) setOpening((count) => count + 1);
+    return () => {
+      wasHiddenRef.current = true;
+    };
+  }, []);
+  return <OpenBookingDialog key={opening} {...props} />;
+}
+
+function OpenBookingDialog({ form, notice }: BookingDialogProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(true);
   const hasBookedRef = useRef(false);
@@ -27,7 +41,9 @@ export function BookingDialog({ form, notice }: BookingDialogProps) {
   // time shows as taken. (Refreshing while the modal is open reloads the full page.)
   useEffect(
     () => () => {
-      if (hasBookedRef.current) setTimeout(() => router.refresh(), 0);
+      if (!hasBookedRef.current) return;
+      hasBookedRef.current = false;
+      setTimeout(() => router.refresh(), 0);
     },
     [router],
   );

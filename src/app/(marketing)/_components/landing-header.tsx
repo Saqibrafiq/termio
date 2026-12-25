@@ -17,7 +17,7 @@ export function LandingHeader() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-sm text-sm font-medium text-on-hero hover:underline focus-visible:outline-on-hero max-md:hidden"
+              className="-my-1 rounded-sm py-1 text-sm font-medium text-on-hero hover:underline focus-visible:outline-on-hero max-md:hidden"
             >
               {link.label}
             </a>

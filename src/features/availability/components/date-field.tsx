@@ -1,7 +1,7 @@
 'use client';
 
 import { CalendarDays, ChevronDown } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { formatShortDate } from '@/shared/lib/format-date-time';
 import { Calendar } from '@/shared/ui/calendar';
@@ -30,6 +30,7 @@ export function DateField({
   describedBy?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
   const labelId = useId();
   const valueId = useId();
   return (
@@ -53,7 +54,15 @@ export function DateField({
           </span>
           <ChevronDown aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-muted-fg" />
         </PopoverTrigger>
-        <PopoverContent aria-label={label} className="w-80">
+        <PopoverContent
+          ref={popupRef}
+          aria-label={label}
+          className="w-80"
+          // Start on the chosen day (or today), so the arrow keys work at once.
+          initialFocus={() =>
+            popupRef.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]') ?? true
+          }
+        >
           <Calendar
             label={label}
             value={value || null}

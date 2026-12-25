@@ -58,7 +58,7 @@ export default function DoctorProfilePage({ params, searchParams }: PageProps<'/
         }
       >
         <div className="grid gap-8 pt-2 sm:pt-6 lg:pr-114 lg:pb-12">
-          <BackToResults className="inline-flex w-fit items-center gap-1 rounded-sm text-sm text-on-hero/85 hover:text-on-hero focus-visible:outline-on-hero max-md:hidden" />
+          <BackToResults className="-my-1 inline-flex w-fit items-center gap-1 rounded-sm py-1 text-sm text-on-hero/85 hover:text-on-hero focus-visible:outline-on-hero max-md:hidden" />
           <Suspense fallback={<DoctorProfileHeroSkeleton />}>
             <ProfileHero params={params} />
           </Suspense>

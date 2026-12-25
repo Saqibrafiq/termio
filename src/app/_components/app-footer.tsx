@@ -2,7 +2,7 @@ import { ARCHITECTURE_DECISIONS_URL, REPOSITORY_URL } from '@/shared/config/link
 import { cn } from '@/shared/lib/cn';
 
 const linkClasses =
-  'rounded-sm text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
+  '-my-1 rounded-sm py-1 text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
 
 interface AppFooterProps {
   /** Lines the footer up with the page above it: the landing page is wider than the app. */

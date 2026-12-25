@@ -58,6 +58,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Landing page: a hero with "Try as patient" and "Try as doctor", which start the demo in one click, a preview of the slot picker, how booking works in three steps, and how the app is built.
 - Opening a doctor from the search moves their avatar and name from the card into the profile header. It does not run with reduced motion.
 - Small one-time animations: the check mark when a booking is confirmed, the calendar when there are no upcoming appointments, and the digits on the 404 page. They stay still with reduced motion.
+- Accessibility notes in `docs/accessibility.md`: what was tested and how, and the known limits. Booking and cancelling as a patient, and adding and removing time off as a doctor, now have end-to-end tests that use only the keyboard.
 
 ### Changed
 
@@ -70,6 +71,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- "Continue" on a doctor profile opens the booking dialog again after it was closed. Before, the second try changed the address but showed nothing.
+- Keyboard focus is no longer lost when the control in use disappears: dismissing the demo notice, resetting or clearing filters, loading the last doctors, removing hours or time off, saving or discarding availability, and cancelling as a doctor.
+- On phones, the tab bar and the unsaved-changes bar no longer cover the focused control, and focused specialties scroll fully into view.
+- The time off calendar opens on the chosen day or today, so the arrow keys work at once. Screen readers hear unsaved changes, time off errors and how many doctors are shown.
+- Selected days, times, tabs and switches stay recognizable in Windows high-contrast mode, and small text links are easier to tap.
 - The availability page no longer runs off the screen: weekly hours fit their card from 320px phones to wide screens, the two-column layout starts at 1280px, and the time off dates stack when there is no room for both.
 - On the narrowest phones the booking day strip shows one-letter weekdays instead of letting the names run together.
 - A new end-to-end check loads every screen at five widths from 320px to 1280px and fails if any page scrolls sideways.
