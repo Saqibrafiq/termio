@@ -27,7 +27,7 @@ pnpm test:e2e         # Playwright against that build
 pnpm check:bundle-size # first-load JavaScript limits, after a build
 ```
 
-CI runs the same checks on every pull request.
+CI runs the same checks on every pull request. After a merge, `main` is released automatically ([docs/deployment.md](docs/deployment.md)).
 
 ## Branches and commits
 

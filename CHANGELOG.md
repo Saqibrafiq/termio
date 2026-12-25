@@ -59,6 +59,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Opening a doctor from the search moves their avatar and name from the card into the profile header. It does not run with reduced motion.
 - Small one-time animations: the check mark when a booking is confirmed, the calendar when there are no upcoming appointments, and the digits on the 404 page. They stay still with reduced motion.
 - Accessibility notes in `docs/accessibility.md`: what was tested and how, and the known limits. Booking and cancelling as a patient, and adding and removing time off as a doctor, now have end-to-end tests that use only the keyboard.
+- Automatic releases to Vercel: once CI has passed on `main`, the new version is built, tested on its own address, and only then goes live. If the live site fails the same test, the previous version comes back. Pull requests get a preview with their own copy of the database. Setup guide in `docs/deployment.md`, architecture decision record 0012.
 
 ### Changed
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { resolveSiteUrl } from './site-url';
 
 /** Variables that must never reach the client. Read them with `getServerEnvironment()`. */
 export const serverEnvironmentSchema = z.object({
@@ -21,7 +22,10 @@ export type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
 export function parseServerEnvironment(
   source: Record<string, string | undefined>,
 ): ServerEnvironment {
-  const result = serverEnvironmentSchema.safeParse(source);
+  const result = serverEnvironmentSchema.safeParse({
+    ...source,
+    NEXT_PUBLIC_SITE_URL: resolveSiteUrl(source),
+  });
   if (!result.success) {
     const problems = result.error.issues
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
