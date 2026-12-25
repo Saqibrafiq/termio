@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { resolveSiteUrl } from './site-url';
 
 /**
  * Environment variables, validated once at startup.
@@ -20,7 +21,10 @@ export const environmentSchema = z.object({
 export type Environment = z.infer<typeof environmentSchema>;
 
 export function parseEnvironment(source: Record<string, string | undefined>): Environment {
-  const result = environmentSchema.safeParse(source);
+  const result = environmentSchema.safeParse({
+    ...source,
+    NEXT_PUBLIC_SITE_URL: resolveSiteUrl(source),
+  });
   if (!result.success) {
     const problems = result.error.issues
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
@@ -35,4 +39,8 @@ export const env = parseEnvironment({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   VERCEL: process.env.VERCEL,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  VERCEL_BRANCH_URL: process.env.VERCEL_BRANCH_URL,
+  VERCEL_URL: process.env.VERCEL_URL,
 });

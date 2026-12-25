@@ -1,0 +1,117 @@
+name: deploy
+
+# Releases main to Vercel (ADR 0012). Called by ci.yml once every check on main has passed, or
+# started by hand from the Actions tab. Vercel builds the app and updates the database; the new
+# version goes live only after the smoke test passed on its own address.
+# Needs the environment "production" with the secrets below and the repository variable
+# SITE_URL (docs/deployment.md). Until they exist, it skips.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    env:
+      VERCEL_VERSION: 69.6.1
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Check the settings
+        id: settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          missing=""
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID BYPASS_SECRET SITE_URL; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Not deploying, these settings are missing:$missing (docs/deployment.md)."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.settings.outputs.ready
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.settings.outputs.ready
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.settings.outputs.ready
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.settings.outputs.ready
+        name: Install
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          npm install --global "vercel@$VERCEL_VERSION"
+
+      - name: Remember the live version
+        id: live
+        if: steps.settings.outputs.ready
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          # Nothing is live before the first release.
+          id=$(vercel inspect "$SITE_URL" --json | jq -r '.id // empty') || id=""
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "Live now: ${id:-nothing}"
+
+      - name: Build the new version, not live yet
+        id: new
+        if: steps.settings.outputs.ready
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url=$(vercel deploy --prod --skip-domain --yes)
+          case "$url" in
+            https://*.vercel.app) echo "url=$url" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Vercel returned no address: $url"; exit 1 ;;
+          esac
+
+      - name: Test the new version
+        if: steps.settings.outputs.ready
+        env:
+          SMOKE_TEST_URL: ${{ steps.new.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: pnpm test:smoke
+
+      - name: Go live
+        id: promote
+        if: steps.settings.outputs.ready
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NEW_URL: ${{ steps.new.outputs.url }}
+        run: vercel promote "$NEW_URL" --yes
+
+      - name: Test the live site
+        if: steps.settings.outputs.ready
+        env:
+          SMOKE_TEST_URL: ${{ vars.SITE_URL }}
+        run: pnpm test:smoke
+
+      - name: Go back to the previous version
+        if: failure() && steps.promote.outcome != 'skipped' && steps.live.outputs.id
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PREVIOUS_ID: ${{ steps.live.outputs.id }}
+        run: |
+          vercel rollback "$PREVIOUS_ID" --yes
+          echo "::error::The live site failed its test. The previous version is live again."

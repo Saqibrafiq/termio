@@ -226,3 +226,10 @@ jobs:
           name: lighthouse-reports
           path: .lighthouseci/reports
           retention-days: 14
+
+  # Every merge to main goes live once all checks above have passed.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [typecheck, lint, unit, integration, build, e2e, bundle-size, storybook, lighthouse]
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
