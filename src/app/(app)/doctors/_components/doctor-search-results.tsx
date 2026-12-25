@@ -1,5 +1,4 @@
 import { io } from 'next/cache';
-import Link from 'next/link';
 import type { SearchParams } from 'nuqs/server';
 import { Suspense, type CSSProperties } from 'react';
 import { Temporal } from 'temporal-polyfill';
@@ -12,6 +11,7 @@ import {
   getSearchWindow,
   getDateRange,
   loadDoctorSearch,
+  LoadMore,
   NoDoctorsFound,
   rankDoctors,
   RememberSearch,
@@ -21,7 +21,6 @@ import {
   type DoctorSearch,
 } from '@/features/doctors';
 import { listDoctors } from '@/features/doctors/server';
-import { buttonVariants } from '@/shared/ui/button';
 import { LiveAnnouncement } from '@/shared/ui/live-announcer';
 import { EntranceEnd } from '@/shared/ui/motion/entrance-end';
 
@@ -57,7 +56,13 @@ async function RankedDoctors({ search }: { search: DoctorSearch }) {
   return (
     <section aria-labelledby="results-heading" className="grid gap-6">
       <EntranceEnd />
-      <LiveAnnouncement message={`${countDoctors(total)} found`} />
+      <LiveAnnouncement
+        message={
+          results.length < total
+            ? `${countDoctors(total)} found, showing ${results.length}`
+            : `${countDoctors(total)} found`
+        }
+      />
       <div className="flex items-end justify-between gap-4">
         <div className="grid min-w-0 gap-1">
           <h2 id="results-heading" className="font-display text-3xl text-fg">
@@ -87,26 +92,13 @@ async function RankedDoctors({ search }: { search: DoctorSearch }) {
       )}
 
       {total > 0 && (
-        <div className="grid justify-items-center gap-3 pt-6">
-          <p className="text-sm text-muted-fg">
-            Showing {results.length} of {countDoctors(total)}
-          </p>
-          <div aria-hidden className="h-1 w-56 overflow-hidden rounded-full bg-surface-2">
-            <div
-              className="h-full origin-left rounded-full bg-brand-600"
-              style={{ transform: `scaleX(${results.length / total})` }}
-            />
-          </div>
-          {results.length < total && (
-            <Link
-              href={getDoctorSearchHref(search, { page: search.page + 1 })}
-              scroll={false}
-              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
-            >
-              Load more doctors
-            </Link>
-          )}
-        </div>
+        <LoadMore
+          summary={`Showing ${results.length} of ${countDoctors(total)}`}
+          progress={results.length / total}
+          href={
+            results.length < total ? getDoctorSearchHref(search, { page: search.page + 1 }) : null
+          }
+        />
       )}
     </section>
   );

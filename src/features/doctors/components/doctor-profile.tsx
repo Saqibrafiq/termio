@@ -173,7 +173,7 @@ export function DoctorPracticeCard({ doctor }: { doctor: DoctorProfile }) {
           href={directionsUrl}
           target="_blank"
           rel="noreferrer"
-          className="rounded-sm text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className="-my-1 rounded-sm py-1 text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
         >
           Get directions<span className="sr-only"> (OpenStreetMap, opens in a new tab)</span>
         </a>

@@ -42,6 +42,8 @@ export type SheetContentProps = {
   children: ReactNode;
   /** Actions pinned to the bottom, below a divider. */
   footer?: ReactNode;
+  /** Where focus goes on closing, when the control that opened the sheet may be gone. */
+  finalFocus?: Drawer.Popup.Props['finalFocus'];
   className?: string;
 };
 
@@ -50,6 +52,7 @@ export function SheetContent({
   description,
   children,
   footer,
+  finalFocus,
   className,
 }: SheetContentProps) {
   return (
@@ -58,6 +61,7 @@ export function SheetContent({
       {/* The viewport enables swipe-to-dismiss and touch scroll locking. */}
       <Drawer.Viewport className="fixed inset-0 z-50">
         <Drawer.Popup
+          finalFocus={finalFocus}
           className={cn(
             'fixed z-50 flex flex-col bg-surface-raised text-fg shadow-raised outline-none',
             'inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] rounded-t-lg',

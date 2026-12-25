@@ -111,8 +111,12 @@ export function FilterBar({ dateRange }: { dateRange: DateRange }) {
         <Button
           variant="ghost"
           size="sm"
-          disabled={countActiveFilters(search) === 0}
-          onClick={() => updateSearch(CLEARED_FILTERS)}
+          // Not `disabled`: the browser would drop focus from the button just pressed.
+          aria-disabled={countActiveFilters(search) === 0}
+          onClick={() => {
+            if (countActiveFilters(search) > 0) updateSearch(CLEARED_FILTERS);
+          }}
+          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
         >
           Reset
         </Button>

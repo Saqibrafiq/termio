@@ -1,7 +1,7 @@
 import { SearchX } from 'lucide-react';
-import Link from 'next/link';
 import { buttonVariants } from '@/shared/ui/button';
 import { countActiveFilters, getDoctorSearchHref, type DoctorSearch } from '../lib/search-params';
+import { WidenSearchLink } from './widen-search-link';
 
 /** Filters that usually exclude the most doctors come first. */
 function getFilterRemovals(search: DoctorSearch) {
@@ -41,18 +41,17 @@ export function NoDoctorsFound({ search }: { search: DoctorSearch }) {
       {hasFilters && (
         <div className="flex flex-wrap justify-center gap-3">
           {removals.map((removal) => (
-            <Link
+            <WidenSearchLink
               key={removal.label}
               href={getDoctorSearchHref(search, removal.changes)}
-              scroll={false}
               className={buttonVariants({ variant: 'secondary' })}
             >
               {removal.label}
-            </Link>
+            </WidenSearchLink>
           ))}
-          <Link href="/doctors" scroll={false} className={buttonVariants({ variant: 'primary' })}>
+          <WidenSearchLink href="/doctors" className={buttonVariants({ variant: 'primary' })}>
             Clear all filters
-          </Link>
+          </WidenSearchLink>
         </div>
       )}
     </div>

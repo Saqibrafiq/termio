@@ -16,6 +16,7 @@ export {
 export { FilterBar } from './components/filter-bar';
 export { NextFreeCard } from './components/next-free-card';
 export { NoDoctorsFound } from './components/no-doctors-found';
+export { LoadMore } from './components/load-more';
 export { SearchBar } from './components/search-bar';
 export { SortControl } from './components/sort-control';
 export { SpecialtyChips } from './components/specialty-chips';

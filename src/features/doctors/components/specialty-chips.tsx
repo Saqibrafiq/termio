@@ -1,8 +1,8 @@
 import { LayoutGrid } from 'lucide-react';
-import Link from 'next/link';
 import { cn } from '@/shared/lib/cn';
 import type { Specialty } from '../api/queries';
 import { getDoctorSearchHref, type DoctorSearch } from '../lib/search-params';
+import { SpecialtyChipLink } from './specialty-chip-link';
 import { SpecialtyIcon } from './specialty-icon';
 
 const chipClasses = cn(
@@ -26,27 +26,25 @@ export function SpecialtyChips({
     <nav aria-label="Specialties" className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8">
       <ul className="flex w-max gap-2 py-1">
         <li>
-          <Link
+          <SpecialtyChipLink
             href={getDoctorSearchHref(search, { specialty: null })}
             aria-current={search.specialty === null ? 'true' : undefined}
-            scroll={false}
             className={chipClasses}
           >
             <LayoutGrid aria-hidden strokeWidth={1.75} />
             All
-          </Link>
+          </SpecialtyChipLink>
         </li>
         {specialties.map((specialty) => (
           <li key={specialty.slug}>
-            <Link
+            <SpecialtyChipLink
               href={getDoctorSearchHref(search, { specialty: specialty.slug })}
               aria-current={search.specialty === specialty.slug ? 'true' : undefined}
-              scroll={false}
               className={chipClasses}
             >
               <SpecialtyIcon slug={specialty.slug} />
               {specialty.name}
-            </Link>
+            </SpecialtyChipLink>
           </li>
         ))}
       </ul>

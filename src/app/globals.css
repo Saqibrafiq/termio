@@ -266,6 +266,51 @@
     outline-offset: 2px;
   }
 
+  /* Headings and regions that receive focus from code (shared/lib/move-focus.ts). */
+  [data-focus-target]:focus {
+    outline: none;
+  }
+
+  /* Bars fixed to the bottom must not cover what the keyboard moves to (WCAG 2.4.11). */
+  @media (width < 48rem) {
+    html:has([data-bottom-tab-bar]) {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+  }
+  html:has([data-unsaved-bar]) {
+    scroll-padding-bottom: 11rem;
+
+    /* Room to scroll the end of the page out from under the bar. */
+    body {
+      padding-bottom: 6rem;
+    }
+  }
+
+  /* Windows high contrast drops background colors, which is how selected states are drawn. */
+  @media (forced-colors: active) {
+    :is([role='radio'], [role='tab'], [role='switch'], button):is(
+      [aria-checked='true'],
+      [aria-selected='true'],
+      [aria-pressed='true']
+    ),
+    a[aria-current='page'],
+    a[aria-current='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    [role='switch'] {
+      border: 1px solid ButtonText;
+    }
+    [role='switch'] > * {
+      forced-color-adjust: none;
+      background-color: ButtonText;
+    }
+    [role='switch'][aria-checked='true'] > * {
+      background-color: HighlightText;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

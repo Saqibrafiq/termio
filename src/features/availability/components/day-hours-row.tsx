@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { IconButton } from '@/shared/ui/icon-button';
 import { Select } from '@/shared/ui/select';
@@ -43,11 +43,18 @@ export function DayHoursRow({
   onChange: (day: DayHours) => void;
 }) {
   const panelId = useId();
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   const name = WEEKDAY_NAMES[day.weekday - 1] ?? '';
   const dayError = errors.find((error) => error.rangeIndex === null);
 
   function updateRange(index: number, range: HoursRange) {
     onChange({ ...day, ranges: day.ranges.map((current, at) => (at === index ? range : current)) });
+  }
+
+  function handleRemoveRange(index: number) {
+    onChange({ ...day, ranges: day.ranges.filter((_, at) => at !== index) });
+    // The remove button is gone with its row; "Add hours" is always there after a removal.
+    requestAnimationFrame(() => addButtonRef.current?.focus());
   }
 
   function handleOpenChange(isOpen: boolean) {
@@ -158,9 +165,7 @@ export function DayHoursRow({
                       variant="ghost"
                       label={`Remove ${range.start}–${range.end} on ${name}`}
                       icon={<Trash2 strokeWidth={1.75} />}
-                      onClick={() =>
-                        onChange({ ...day, ranges: day.ranges.filter((_, at) => at !== index) })
-                      }
+                      onClick={() => handleRemoveRange(index)}
                       className="size-10 shrink-0 @2xs:size-11 [&_svg]:size-5"
                     />
                   </div>
@@ -175,6 +180,7 @@ export function DayHoursRow({
             {dayError && <p className="text-sm text-danger-700">{dayError.message}</p>}
             {day.ranges.length < MAX_RANGES_PER_DAY && (
               <button
+                ref={addButtonRef}
                 type="button"
                 onClick={() =>
                   onChange({ ...day, ranges: [...day.ranges, suggestNextRange(day.ranges)] })

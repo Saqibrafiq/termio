@@ -2,9 +2,10 @@
 
 import { ArrowRight, CalendarDays, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { formatShortDate, formatTime } from '@/shared/lib/format-date-time';
+import { moveFocusTo } from '@/shared/lib/move-focus';
 import { Alert } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
@@ -98,6 +99,7 @@ export function TimeOffCard({
 }) {
   const [draft, setDraft] = useState<NewTimeOff>({ from: '', to: '', reason: '' });
   const [error, setError] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const errorId = useId();
   const reasonId = useId();
   const lastDay = Temporal.PlainDate.from(today).add({ years: 1 }).toString();
@@ -115,6 +117,12 @@ export function TimeOffCard({
     setError(null);
   }
 
+  function handleRemove(item: (typeof items)[number]) {
+    moveFocusTo(headingRef.current); // The row and its button are about to go.
+    if (item.isNew) onRemoveNew(item.index);
+    else onRemoveSaved(item.entry.id);
+  }
+
   const items = [
     ...timeOff.map((entry) => ({ key: entry.id, entry, isNew: false as const })),
     ...newTimeOff.map((entry, index) => ({
@@ -128,7 +136,9 @@ export function TimeOffCard({
   return (
     <Card className="@container grid gap-5 p-6 md:p-8">
       <div className="grid gap-1">
-        <h2 className="text-2xl">Time off</h2>
+        <h2 ref={headingRef} className="text-2xl">
+          Time off
+        </h2>
         <p className="text-muted-fg">Holidays, training and other days away.</p>
       </div>
 
@@ -141,7 +151,7 @@ export function TimeOffCard({
               reason={item.entry.reason || null}
               isNew={item.isNew}
               bookedCount={findBookedInTimeOff(item.entry, booked, timeZone).length}
-              onRemove={() => (item.isNew ? onRemoveNew(item.index) : onRemoveSaved(item.entry.id))}
+              onRemove={() => handleRemove(item)}
             />
           ))}
         </ul>
@@ -197,7 +207,7 @@ export function TimeOffCard({
           />
         </div>
         {error && (
-          <p id={errorId} className="text-sm text-danger-700">
+          <p id={errorId} role="alert" className="text-sm text-danger-700">
             {error}
           </p>
         )}

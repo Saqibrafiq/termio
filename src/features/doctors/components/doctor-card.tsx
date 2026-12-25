@@ -61,7 +61,7 @@ function NextFreeDay({ doctor }: { doctor: DoctorSearchResult }) {
           <li className="justify-self-end whitespace-nowrap">
             <DoctorTimeLink
               href={getDoctorProfileHref(doctor.slug, { date: day.date })}
-              className="rounded-sm text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="-my-1 inline-block rounded-sm py-1 text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
               +{hiddenCount} more<span className="sr-only"> times on {longDate}</span>
             </DoctorTimeLink>
