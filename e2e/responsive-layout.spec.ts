@@ -5,7 +5,7 @@ import { expect, test, type Page } from './fixtures';
  * sideways. Runs once (in the desktop project) and resizes the viewport itself.
  */
 
-const WIDTHS = [320, 390, 768, 1024, 1280];
+const WIDTHS = [320, 390, 768, 1024, 1280, 1440];
 
 type Role = 'patient' | 'doctor';
 

@@ -55,6 +55,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Real-user Core Web Vitals through Vercel Speed Insights, on Vercel deployments only and without query strings.
 - Doctor profiles have their own description for search engines and link previews.
 - CI checks the first-load JavaScript of the landing page, the search and the doctor profile against limits, and Lighthouse now covers all three (architecture decision record 0010).
+- Landing page: a hero with "Try as patient" and "Try as doctor", which start the demo in one click, a preview of the slot picker, how booking works in three steps, and how the app is built.
 
 ### Changed
 
