@@ -169,6 +169,42 @@
   --animate-shimmer: shimmer 1.6s var(--ease-in-out) infinite;
   --animate-fade-up: fade-up var(--duration-base) var(--ease-out) both;
 
+  /* One-time moments: a picture arriving on an empty, success or 404 screen. Use with motion-safe. */
+  --animate-rise-in: fade-up var(--duration-slow) var(--ease-out) both;
+  --animate-pop-in: pop-in var(--duration-slow) var(--ease-out) both;
+  --animate-pop-in-late: pop-in var(--duration-slow) var(--ease-out) var(--duration-base) both;
+  --animate-spread-in: spread-in var(--duration-celebrate) var(--ease-out) both;
+  --animate-drop-in: drop-in var(--duration-slow) var(--ease-out) both;
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes spread-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-1.5rem);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(var(--drop-overshoot, 0));
+    }
+  }
+
   @keyframes fade-up {
     from {
       opacity: 0;

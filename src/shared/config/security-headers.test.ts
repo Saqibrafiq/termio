@@ -21,7 +21,7 @@ describe('buildContentSecurityPolicy', () => {
   });
 
   it('never allows eval in production', () => {
-    expect(directive(production, 'script-src')).not.toContain("'unsafe-eval'");
+    expect(directive(production, 'script-src')).not.toContain('unsafe-eval');
   });
 
   it('allows eval and the reload socket only in development', () => {

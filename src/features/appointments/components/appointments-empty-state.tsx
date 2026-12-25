@@ -1,5 +1,6 @@
 import { CalendarDays, CalendarX2, History, Search } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/shared/lib/cn';
 import { buttonVariants } from '@/shared/ui/button';
 import type { AppointmentTab } from '../lib/patient-appointments';
 
@@ -31,7 +32,10 @@ export function AppointmentsEmptyState({ tab }: { tab: AppointmentTab }) {
         aria-hidden
         className="grid size-20 place-items-center rounded-lg bg-brand-50 text-brand-700"
       >
-        <Icon strokeWidth={1.75} className="size-8" />
+        <Icon
+          strokeWidth={1.75}
+          className={cn('size-8', tab === 'upcoming' && 'motion-safe:animate-rise-in')}
+        />
       </div>
       <div className="grid max-w-110 gap-3">
         <h2 className="text-2xl">{title}</h2>
