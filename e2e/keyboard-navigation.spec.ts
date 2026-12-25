@@ -80,6 +80,17 @@ function isFocusedControlVisible(page: Page) {
   });
 }
 
+/** Tabs through the page; the tab bar comes after all of its content. */
+async function expectNothingCoveredUntilTabBar(page: Page) {
+  const tabBar = page.locator('[data-bottom-tab-bar]');
+  for (let presses = 0; presses < MAX_TAB_PRESSES; presses += 1) {
+    await page.keyboard.press('Tab');
+    await expect.poll(() => isFocusedControlVisible(page)).toBe('visible');
+    if (await tabBar.evaluate((element) => element.contains(document.activeElement))) return;
+  }
+  throw new Error('Never reached the tab bar');
+}
+
 test('a patient finds a doctor, books and cancels with the keyboard only', async ({
   page,
 }, testInfo) => {
@@ -185,12 +196,6 @@ test('the booking dialog opens again after it was closed', async ({ page }) => {
 });
 
 test('focus stays on the page when the control in use goes away', async ({ page, isMobile }) => {
-  await page.goto('/doctors');
-  await waitForContent(page);
-  await tabToAndPress(page, page.getByRole('button', { name: 'Dismiss demo notice' }));
-  await expect(page.getByRole('complementary', { name: 'Demo notice' })).toBeHidden();
-  await expect(page.locator('main:focus')).toHaveCount(1);
-
   // The last "Load more" removes the link itself.
   await page.goto('/doctors?page=2');
   await waitForContent(page);
@@ -217,15 +222,9 @@ test.describe('on phones', () => {
 
   test('the tab bar never covers the focused control', async ({ page }) => {
     await continueAs(page, 'patient');
-    await page.goto('/demo/outbox');
+    await page.goto('/doctors/julia-brenner');
     await waitForContent(page);
-    const lastLink = page.getByRole('contentinfo').getByRole('link').last();
-    for (let presses = 0; presses < 60; presses += 1) {
-      await page.keyboard.press('Tab');
-      await expect.poll(() => isFocusedControlVisible(page)).toBe('visible');
-      if (await lastLink.evaluate((element) => element === document.activeElement)) return;
-    }
-    throw new Error('Never reached the last footer link');
+    await expectNothingCoveredUntilTabBar(page);
   });
 
   test('the unsaved-changes bar never covers the focused control', async ({ page }) => {
@@ -235,13 +234,7 @@ test.describe('on phones', () => {
     await tabTo(page, page.getByRole('combobox', { name: 'Slot length' }));
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
-    const lastLink = page.getByRole('contentinfo').getByRole('link').last();
-    for (let presses = 0; presses < 60; presses += 1) {
-      await page.keyboard.press('Tab');
-      await expect.poll(() => isFocusedControlVisible(page)).toBe('visible');
-      if (await lastLink.evaluate((element) => element === document.activeElement)) return;
-    }
-    throw new Error('Never reached the last footer link');
+    await expectNothingCoveredUntilTabBar(page);
   });
 
   test('focused specialties scroll fully into view', async ({ page }) => {

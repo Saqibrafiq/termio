@@ -96,14 +96,24 @@ test('the main navigation marks the current page and follows the role', async ({
   );
 });
 
-test('the demo notice can be dismissed for the rest of the visit', async ({ page }) => {
+test('the project footer is for visitors; signed in, Privacy is in the account menu', async ({
+  page,
+  isMobile,
+}) => {
+  const footer = page.getByRole('contentinfo');
   await page.goto('/doctors');
-  const notice = page.getByRole('complementary', { name: 'Demo notice' });
-  await expect(notice).toContainText('Demo with fictional');
-  await expect(notice).toContainText('Resets nightly.');
-  await notice.getByRole('button', { name: 'Dismiss demo notice' }).click();
-  await expect(notice).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(notice).toHaveCount(0);
+  await expect(footer.getByRole('link', { name: 'Privacy' })).toBeVisible();
+
+  for (const [role, name] of [
+    ['patient', /\(Demo\)/],
+    ['doctor', 'Dr. Lena Hoffmann'],
+  ] as const) {
+    await continueAs(page, role);
+    await expect(accountButton(page, name)).toBeVisible();
+    await expect(footer).toHaveCount(0);
+    await accountButton(page, name).click();
+    const panel = isMobile ? page.getByRole('dialog', { name: 'Account' }) : page.getByRole('menu');
+    await panel.getByRole(isMobile ? 'link' : 'menuitem', { name: 'Privacy' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
+  }
 });

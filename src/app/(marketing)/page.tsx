@@ -1,6 +1,6 @@
 import { ArrowRight, CircleCheck, Clock, Search, type LucideIcon } from 'lucide-react';
 import { DemoLoginButtons } from '@/features/auth';
-import { REPOSITORY_URL } from '@/shared/config/links';
+import { CASE_STUDY_URL, REPOSITORY_URL } from '@/shared/config/links';
 import { CANCELLATION_WINDOW_HOURS } from '@/shared/config/policies';
 import { cn } from '@/shared/lib/cn';
 import { buttonVariants } from '@/shared/ui/button';
@@ -165,13 +165,18 @@ export default function LandingPage() {
                 ))}
               </ul>
             </div>
-            <a
-              href={REPOSITORY_URL}
-              className={buttonVariants({ variant: 'secondary', size: 'lg' })}
-            >
-              <ArrowRight aria-hidden />
-              View on GitHub
-            </a>
+            <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
+              <a
+                href={CASE_STUDY_URL}
+                className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+              >
+                <ArrowRight aria-hidden />
+                Read the case study
+              </a>
+              <a href={REPOSITORY_URL} className={buttonVariants({ variant: 'ghost', size: 'lg' })}>
+                View on GitHub
+              </a>
+            </div>
           </div>
         </section>
       </main>

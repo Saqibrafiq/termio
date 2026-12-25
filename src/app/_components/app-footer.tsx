@@ -1,4 +1,4 @@
-import { ARCHITECTURE_DECISIONS_URL, REPOSITORY_URL } from '@/shared/config/links';
+import { CASE_STUDY_URL, REPOSITORY_URL } from '@/shared/config/links';
 import { cn } from '@/shared/lib/cn';
 import { LegalLinks } from './legal-links';
 
@@ -10,7 +10,7 @@ interface AppFooterProps {
   width?: 'app' | 'landing';
 }
 
-/** Quiet footer on every page: what this is (a demo) and where the code lives. */
+/** Quiet footer: what this is (a demo) and where the code lives. */
 export function AppFooter({ width = 'app' }: AppFooterProps) {
   return (
     <footer className="mt-auto border-t border-border">
@@ -25,7 +25,7 @@ export function AppFooter({ width = 'app' }: AppFooterProps) {
           A demo project. All doctors, patients and appointments are fictional.
         </p>
         <nav aria-label="About this project" className="flex flex-wrap gap-x-5 gap-y-2 sm:ml-auto">
-          <a href={ARCHITECTURE_DECISIONS_URL} className={linkClasses}>
+          <a href={CASE_STUDY_URL} className={linkClasses}>
             How it’s built
           </a>
           <a href={REPOSITORY_URL} className={linkClasses}>

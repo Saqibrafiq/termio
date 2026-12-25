@@ -1,9 +1,9 @@
 'use client';
 
-import { LogOut, Mail } from 'lucide-react';
+import { LogOut, Mail, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useTransition } from 'react';
-import { DEMO_OUTBOX_PATH } from '@/shared/lib/app-paths';
+import { DEMO_OUTBOX_PATH, PRIVACY_PATH } from '@/shared/lib/app-paths';
 import { Badge } from '@/shared/ui/badge';
 import { LazyMenu, MenuHeader, MenuItem, MenuLinkItem, MenuSeparator } from '@/shared/ui/menu';
 import type { SessionUser } from '@/shared/auth/session-user';
@@ -35,6 +35,10 @@ export default function UserMenuPopup({
       <MenuLinkItem render={<Link href={DEMO_OUTBOX_PATH} />}>
         <Mail aria-hidden />
         Demo outbox
+      </MenuLinkItem>
+      <MenuLinkItem render={<Link href={PRIVACY_PATH} />}>
+        <ShieldCheck aria-hidden />
+        Privacy
       </MenuLinkItem>
       <MenuItem disabled={isSigningOut} onClick={() => startSignOut(() => signOutAction())}>
         <LogOut aria-hidden />

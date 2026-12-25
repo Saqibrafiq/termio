@@ -4,11 +4,11 @@
 
 **Book a doctor in under a minute, with real availability and no double-booking.**
 
-[![Live demo](https://img.shields.io/badge/Live_demo-termio--kohl.vercel.app-11755a)](https://termio-kohl.vercel.app)
+[![Live demo](https://img.shields.io/badge/Live_demo-termio--health.vercel.app-11755a)](https://termio-health.vercel.app)
 [![CI](https://github.com/Saqibrafiq/termio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Saqibrafiq/termio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[**Try it live**](https://termio-kohl.vercel.app) · [Design in Figma](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design) · [Architecture decisions](docs/adr) · [Changelog](CHANGELOG.md)
+[**Try it live**](https://termio-health.vercel.app) · [Case study](docs/case-study.md) · [Design in Figma](https://www.figma.com/design/gEU2YCcyEqzd83jXD6AzyW/Termio-%E2%80%94-App-design) · [Architecture decisions](docs/adr) · [Changelog](CHANGELOG.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.webp">
@@ -19,7 +19,7 @@
 
 Termio is a doctor-booking app with two sides. Patients find a doctor, pick a free time, and reschedule or cancel it. Doctors see their schedule and manage their hours and time off. I built it as a full rewrite of a [take-home project from 2021](#before-and-after).
 
-**Try it without signing up:** open the [live demo](https://termio-kohl.vercel.app) and choose **Try as patient** or **Try as doctor**. All doctors and patients are fictional, and the demo resets every night.
+**Try it without signing up:** open the [live demo](https://termio-health.vercel.app) and choose **Try as patient** or **Try as doctor**. All doctors and patients are fictional, and the demo resets every night.
 
 ## Two people, one appointment
 
@@ -145,6 +145,8 @@ CI runs all of them on every pull request, together with type checks, lint, page
 
 | Document                                   | What it covers                                         |
 | ------------------------------------------ | ------------------------------------------------------ |
+| [Case study](docs/case-study.md)           | The problem, four decisions, and what testing found    |
+| [Privacy](docs/privacy.md)                 | What the app stores, where, and for how long           |
 | [Architecture decisions](docs/adr)         | Twelve decisions, with the alternatives and trade-offs |
 | [Accessibility](docs/accessibility.md)     | What was tested, how, and the known limits             |
 | [Deployment](docs/deployment.md)           | How a release works and how to set it up               |

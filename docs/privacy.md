@@ -10,7 +10,7 @@ The facts behind the public [privacy page](<../src/app/(legal)/privacy/page.tsx>
 | Session (no IP address, no browser details) | `session`, sign-in cookie | with the patient, or nightly once expired (24 hours without a visit) |
 | Keyed hash of the IP address, attempts      | `rate_limits`             | nightly reset, once older than 24 hours                              |
 | Theme                                       | browser, `localStorage`   | by the visitor                                                       |
-| Last search, dismissed demo notice          | browser, `sessionStorage` | when the tab closes                                                  |
+| Last search                                 | browser, `sessionStorage` | when the tab closes                                                  |
 | Page speed                                  | Vercel Speed Insights     | by Vercel                                                            |
 | Errors, without personal data               | Sentry, only if turned on | by Sentry                                                            |
 
