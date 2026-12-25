@@ -21,6 +21,8 @@ Never put secret values in the repository, an issue or a chat. Create each secre
 | `SENTRY_PROJECT`         | Production          | optional, the project's short name          |
 | `SENTRY_AUTH_TOKEN`      | Production          | optional, an organization token from Sentry |
 
+The contact details for the privacy page and the Impressum are described in [privacy.md](privacy.md).
+
 `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` stay unset: the address comes from Vercel. The database variables come from the next step.
 
 ### 2. Database

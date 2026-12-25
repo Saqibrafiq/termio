@@ -29,6 +29,16 @@ function createAuth() {
     },
     // Demo patients are deleted after 24 hours, so sessions never need to outlive that.
     session: { expiresIn: DAY_IN_SECONDS, updateAge: DAY_IN_SECONDS / 4 },
+    // Better Auth would store the visitor's address and browser; nothing here needs them.
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (newSession) => ({
+            data: { ...newSession, ipAddress: null, userAgent: null },
+          }),
+        },
+      },
+    },
     telemetry: { enabled: false },
     // nextCookies must be last so cookies set in Server Actions reach the browser.
     plugins: [demoSignIn(), nextCookies()],

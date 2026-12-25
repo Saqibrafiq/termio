@@ -43,6 +43,15 @@ describe('demo patient sign-in', () => {
     expect(signedIn?.name).toMatch(/^\S+ \S+ \(Demo\)$/);
   });
 
+  it('does not store the address or browser of the visitor', async () => {
+    await getAuth().api.signInDemoPatient({
+      headers: new Headers({ 'x-forwarded-for': '203.0.113.7', 'user-agent': 'Test Browser' }),
+    });
+    const sessions = await database.select().from(session);
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0]).toMatchObject({ ipAddress: null, userAgent: null });
+  });
+
   it('gives every visitor their own patient', async () => {
     await getAuth().api.signInDemoPatient({ headers: new Headers() });
     await getAuth().api.signInDemoPatient({ headers: new Headers() });

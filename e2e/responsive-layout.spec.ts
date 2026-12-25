@@ -12,6 +12,7 @@ type Role = 'patient' | 'doctor';
 const SCREENS: Array<{ path: string; role?: Role }> = [
   { path: '/' },
   { path: '/login' },
+  { path: '/privacy' },
   { path: '/no-such-page' },
   { path: '/doctors', role: 'patient' },
   { path: '/doctors/lena-hoffmann', role: 'patient' },
