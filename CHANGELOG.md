@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Screen readers no longer run words together in links, buttons and cards ("Changetime", "08:00Miriam Roth"), found by testing with NVDA. A new end-to-end test checks for it.
+
 ## [2.0.0] - 2026-12-25
 
 A complete rewrite of the 2021 project, live at <https://termio-health.vercel.app>.

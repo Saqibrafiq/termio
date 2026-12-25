@@ -7,6 +7,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import type { SessionUser } from '@/shared/auth/session-user';
 import { useLazyPopup } from '@/shared/ui/use-lazy-popup';
 import { ROLE_LABELS } from '../lib/role-labels';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 const loadPopup = () => import('./user-menu-popup');
 const UserMenuPopup = lazy(loadPopup);
@@ -51,6 +52,7 @@ export function UserMenu({
               <span className="sr-only">Account: </span>
               {user.name}
             </span>
+            <SpokenSpace />
             <span className="text-xs font-normal text-on-hero/75">
               {user.isDemo ? 'Demo account' : ROLE_LABELS[user.role]}
             </span>

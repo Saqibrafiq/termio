@@ -6,6 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { useLazyPopup } from '@/shared/ui/use-lazy-popup';
 import { getDateLabel, type DateRange } from '../lib/date-label';
 import { ANY_TIME, THIS_WEEK } from '../lib/when-value';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 const loadPopover = () => import('./when-popover');
 const WhenPopover = lazy(loadPopover);
@@ -43,7 +44,8 @@ export function WhenSegment({ initialValue, range }: { initialValue: string; ran
       >
         <CalendarDays aria-hidden strokeWidth={1.75} />
         <span className="grid min-w-0 flex-1">
-          <span className="text-xs font-medium text-fg">When</span>{' '}
+          <span className="text-xs font-medium text-fg">When</span>
+          <SpokenSpace />
           <span className="truncate text-base text-fg">{getWhenLabel(value, range)}</span>
         </span>
       </button>

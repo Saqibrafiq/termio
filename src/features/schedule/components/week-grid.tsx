@@ -12,6 +12,7 @@ import {
   getGridPosition,
   HATCHED_CLASSES,
 } from './entry-styles';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -36,7 +37,8 @@ export function WeekGrid({
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-surface-raised p-6 shadow-soft">
       <div className="min-w-200 [--hour:5rem]">
-        <div className="grid grid-cols-[4rem_repeat(7,1fr)] pb-4">
+        {/* Each day below is a region named with its full date. */}
+        <div aria-hidden className="grid grid-cols-[4rem_repeat(7,1fr)] pb-4">
           <span />
           {days.map((day) => {
             const date = Temporal.PlainDate.from(day.date);
@@ -117,6 +119,7 @@ export function WeekGrid({
                       >
                         <span className="sr-only">{dateLabel} </span>
                         <span className="tabular-nums">{entry.time}</span>
+                        <SpokenSpace />
                         <span className="truncate">{getShortPatientName(entry.patientName)}</span>
                         <span className="sr-only">{STATE_TEXT[entry.state]}</span>
                       </AppointmentButton>

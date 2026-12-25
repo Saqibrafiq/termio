@@ -11,6 +11,7 @@ import { getDateLabel, type DateRange } from '../lib/date-label';
 import { countActiveFilters } from '../lib/search-params';
 import { getLanguageLabel, INSURANCE_TYPES } from '../lib/search-options';
 import type { FilterName } from './filter-popup';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 const loadPopup = () => import('./filter-popup');
 const FilterPopup = lazy(loadPopup);
@@ -47,7 +48,8 @@ function FilterPill({
             : 'border-border bg-surface-raised text-fg hover:border-brand-500',
         )}
       >
-        <span className={isActive ? undefined : 'text-muted-fg'}>{label}</span>{' '}
+        <span className={isActive ? undefined : 'text-muted-fg'}>{label}</span>
+        <SpokenSpace />
         <span className="font-medium">{value}</span>
         <ChevronDown aria-hidden strokeWidth={2} className="size-4 text-current opacity-70" />
       </button>

@@ -223,6 +223,14 @@
 }
 
 /*
+ * Extends Tailwind's sr-only: keep the spaces. "Change<span class="sr-only"> time</span>" would
+ * otherwise lose its space, and NVDA reads "Changetime".
+ */
+@utility sr-only {
+  white-space: pre;
+}
+
+/*
  * Entrance for lists on the first page load only: items fade up one after another
  * (set --stagger-index on each). Once <EntranceEnd /> marks the page as entered, lists that
  * stream in later (after a filter change) appear without animating again.

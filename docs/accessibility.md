@@ -13,6 +13,7 @@ Last full pass: December 2026.
 | Color pairs meet their contrast ratio in the light and dark themes                                | Unit test on the design tokens       |
 | No screen scrolls sideways from 320 px to 1280 px wide                                            | `e2e/responsive-layout.spec.ts`      |
 | Booking and cancelling as a patient, and adding and removing time off as a doctor, by keyboard    | `e2e/keyboard-navigation.spec.ts`    |
+| Links and buttons keep the spaces between their words when a screen reader reads them             | `e2e/screen-reader-text.spec.ts`     |
 | Focus stays on the page when the control in use goes away, and is never covered by the phone bars | `e2e/keyboard-navigation.spec.ts`    |
 
 The keyboard tests press Tab until a control is reached. They never click or set focus directly, so an unreachable control fails the test.
@@ -30,9 +31,18 @@ Run in Chromium with scripted key presses, on 11 screens as a visitor, patient a
 - **Target size:** standalone links and buttons are at least 24 × 24 px.
 - **Reduced motion:** animations are off when the system asks for it.
 
+## Screen reader
+
+NVDA 2026.3.3 with Chromium on Windows, December 2026, using its real keyboard commands. The announcements were read from NVDA's log, not judged by ear or by someone who uses a screen reader every day.
+
+- **As a patient:** sign in, search for a doctor, choose a day and time, book, and cancel. Every step could be done, and each control says what it is for, for example "Cancel appointment: Tuesday 26 January, 10:20 with Dr. Julia Brenner".
+- **Results are announced:** the number of doctors found, a missing confirmation when booking, "You're booked", and "Appointment cancelled".
+- **As a doctor:** the headings and controls of the day, the week and the availability page were read, but no changes were made with NVDA.
+- **Fixed:** words that only the layout separated were read as one, such as "Changetime" and "08:00Miriam Roth".
+
 ## Not done yet
 
-- [ ] Screen reader: book and cancel an appointment with NVDA on Windows. The markup is prepared for screen readers, but nobody has listened to it yet.
+- [ ] Screen reader: a session with someone who uses one every day, and changing availability with NVDA.
 - [ ] Real phone: add and remove time off by touch on an Android phone.
 - [ ] VoiceOver on macOS and iOS, and TalkBack on Android.
 

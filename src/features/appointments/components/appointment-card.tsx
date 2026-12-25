@@ -9,6 +9,7 @@ import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
 import { buttonVariants } from '@/shared/ui/button';
 import type { AppointmentListItem } from '../lib/patient-appointments';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 /** "10:20 – 10:40" in the practice's time zone. */
 export function formatTimeRange({ start, end, doctor }: AppointmentListItem): string {
@@ -128,7 +129,9 @@ export function AppointmentCard({ item, onCancel, onReschedule }: AppointmentCar
         <Avatar name={doctor.displayName} size="sm" className="max-sm:row-span-2 max-sm:size-10" />
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span className="font-medium">{doctor.displayName}</span>
+          <SpokenSpace />
           <span className="text-muted-fg">{doctor.specialtyName}</span>
+          <SpokenSpace />
         </p>
         <p className="flex items-center gap-2 text-muted-fg sm:col-span-2">
           <MapPin aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
