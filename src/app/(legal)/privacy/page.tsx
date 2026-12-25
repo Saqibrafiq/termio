@@ -71,9 +71,9 @@ export default function PrivacyPage() {
 
       <Section title="What stays in your browser">
         <p>
-          Your choice of light or dark theme, your last search, and whether you closed the demo
-          notice. This is never sent to us as a profile, and you can clear it in your browser at any
-          time. The site shows no cookie banner because it only stores what it needs to work.
+          Your choice of light or dark theme and your last search. This is never sent to us as a
+          profile, and you can clear it in your browser at any time. The site shows no cookie banner
+          because it only stores what it needs to work.
         </p>
       </Section>
 

@@ -1,12 +1,12 @@
 'use client';
 
-import { Mail } from 'lucide-react';
+import { Mail, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
-import { DEMO_OUTBOX_PATH } from '@/shared/lib/app-paths';
+import { DEMO_OUTBOX_PATH, PRIVACY_PATH } from '@/shared/lib/app-paths';
 import { Avatar } from '@/shared/ui/avatar';
 import { Badge } from '@/shared/ui/badge';
 import { buttonVariants } from '@/shared/ui/button';
-import { LazySheet, SheetClose, SheetContent } from '@/shared/ui/sheet';
+import { LazySheet, SheetContent } from '@/shared/ui/sheet';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import type { SessionUser } from '@/shared/auth/session-user';
 import type { LazyPopupState } from '@/shared/ui/use-lazy-popup';
@@ -21,6 +21,8 @@ export default function AccountSheetPanel({
   user: SessionUser;
   popup: LazyPopupState;
 }) {
+  const closeSheet = () => popup.onOpenChange(false);
+
   return (
     <LazySheet open={popup.open} onOpenChange={popup.onOpenChange}>
       <SheetContent title="Account">
@@ -39,15 +41,24 @@ export default function AccountSheetPanel({
             <ThemeToggle />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            {/* Closes the sheet as it navigates. */}
-            <SheetClose
-              nativeButton={false}
-              render={<Link href={DEMO_OUTBOX_PATH} />}
-              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-            >
-              <Mail aria-hidden />
-              Demo outbox
-            </SheetClose>
+            <div className="flex flex-wrap gap-1">
+              <Link
+                href={DEMO_OUTBOX_PATH}
+                onClick={closeSheet}
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                <Mail aria-hidden />
+                Demo outbox
+              </Link>
+              <Link
+                href={PRIVACY_PATH}
+                onClick={closeSheet}
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                <ShieldCheck aria-hidden />
+                Privacy
+              </Link>
+            </div>
             <SignOutButton />
           </div>
         </div>

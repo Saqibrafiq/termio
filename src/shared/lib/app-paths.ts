@@ -7,3 +7,6 @@ export function getAppointmentCalendarPath(appointmentId: string): string {
 
 /** Emails "sent" in demo mode (served by `app/(app)/demo/outbox`). */
 export const DEMO_OUTBOX_PATH = '/demo/outbox';
+
+/** What the demo stores (served by `app/(legal)/privacy`). */
+export const PRIVACY_PATH = '/privacy';
