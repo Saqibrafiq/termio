@@ -60,6 +60,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Small one-time animations: the check mark when a booking is confirmed, the calendar when there are no upcoming appointments, and the digits on the 404 page. They stay still with reduced motion.
 - Accessibility notes in `docs/accessibility.md`: what was tested and how, and the known limits. Booking and cancelling as a patient, and adding and removing time off as a doctor, now have end-to-end tests that use only the keyboard.
 - Automatic releases to Vercel: once CI has passed on `main`, the new version is built, tested on its own address, and only then goes live. If the live site fails the same test, the previous version comes back. Pull requests get a preview with their own copy of the database. Setup guide in `docs/deployment.md`, architecture decision record 0012.
+- Privacy page: what the demo stores, why, for how long, and which companies run it. An Impressum with the operator's address, which comes from the deployment's settings, not from the public repository. Both are linked in the footer and on the login page.
 
 ### Changed
 
@@ -72,6 +73,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Sign-in sessions no longer store the visitor's IP address and browser, which the login library saved by default. Addresses already stored are removed.
 - "Continue" on a doctor profile opens the booking dialog again after it was closed. Before, the second try changed the address but showed nothing.
 - Keyboard focus is no longer lost when the control in use disappears: dismissing the demo notice, resetting or clearing filters, loading the last doctors, removing hours or time off, saving or discarding availability, and cancelling as a doctor.
 - On phones, the tab bar and the unsaved-changes bar no longer cover the focused control, and focused specialties scroll fully into view.

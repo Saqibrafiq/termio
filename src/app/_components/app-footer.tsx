@@ -1,5 +1,6 @@
 import { ARCHITECTURE_DECISIONS_URL, REPOSITORY_URL } from '@/shared/config/links';
 import { cn } from '@/shared/lib/cn';
+import { LegalLinks } from './legal-links';
 
 const linkClasses =
   '-my-1 rounded-sm py-1 text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
@@ -23,13 +24,14 @@ export function AppFooter({ width = 'app' }: AppFooterProps) {
         <p className="text-sm text-muted-fg">
           A demo project. All doctors, patients and appointments are fictional.
         </p>
-        <nav aria-label="About this project" className="flex gap-5 sm:ml-auto">
+        <nav aria-label="About this project" className="flex flex-wrap gap-x-5 gap-y-2 sm:ml-auto">
           <a href={ARCHITECTURE_DECISIONS_URL} className={linkClasses}>
             How it’s built
           </a>
           <a href={REPOSITORY_URL} className={linkClasses}>
             GitHub
           </a>
+          <LegalLinks className={linkClasses} />
         </nav>
       </div>
     </footer>

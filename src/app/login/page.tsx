@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DemoLoginCards } from '@/features/auth';
 import { Logo } from '@/shared/ui/logo';
+import { LegalLinks } from '../_components/legal-links';
 
 export const metadata: Metadata = {
   title: 'Try the demo',
@@ -61,6 +62,9 @@ export default function LoginPage() {
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             This is a portfolio demo. Please don’t enter real health information.
           </p>
+          <nav aria-label="Legal" className="flex gap-5 text-sm text-muted-fg">
+            <LegalLinks className="-my-1 rounded-sm py-1 underline underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" />
+          </nav>
         </div>
       </main>
     </div>
