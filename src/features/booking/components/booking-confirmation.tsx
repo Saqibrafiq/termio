@@ -74,9 +74,10 @@ export function BookingConfirmation({
         tabIndex={-1}
         className="grid justify-items-center gap-3 text-center focus:outline-none"
       >
-        <div aria-hidden className="grid size-20 place-items-center rounded-full bg-brand-50">
-          <span className="grid size-13 place-items-center rounded-full bg-brand-600 text-on-brand">
-            <Check strokeWidth={2.5} className="size-6" />
+        <div aria-hidden className="relative grid size-20 place-items-center">
+          <span className="absolute inset-0 rounded-full bg-brand-50 motion-safe:animate-spread-in" />
+          <span className="relative grid size-13 place-items-center rounded-full bg-brand-600 text-on-brand motion-safe:animate-pop-in">
+            <Check strokeWidth={2.5} className="size-6 motion-safe:animate-pop-in-late" />
           </span>
         </div>
         <Title className="text-3xl sm:text-4xl">You’re booked.</Title>

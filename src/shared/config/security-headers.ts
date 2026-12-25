@@ -15,14 +15,9 @@ type PolicyOptions = {
 export function buildContentSecurityPolicy({ isDevelopment, sentryDsn }: PolicyOptions): string {
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    // 'unsafe-inline': Next.js inlines the page data as scripts. 'wasm-unsafe-eval': the
-    // Lottie player renders with WebAssembly. 'unsafe-eval' only for React's dev tooling.
-    'script-src': [
-      "'self'",
-      "'unsafe-inline'",
-      "'wasm-unsafe-eval'",
-      ...(isDevelopment ? ["'unsafe-eval'"] : []),
-    ],
+    // 'unsafe-inline': Next.js inlines the page data as scripts. 'unsafe-eval' only for
+    // React's dev tooling.
+    'script-src': ["'self'", "'unsafe-inline'", ...(isDevelopment ? ["'unsafe-eval'"] : [])],
     // Motion, Base UI and the email previews set inline styles.
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:'],

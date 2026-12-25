@@ -24,10 +24,12 @@ export default function NotFound() {
           {DIGITS.map(({ digit, isHighlighted }, index) => (
             <span
               key={index}
+              // One after another, 140 ms apart: the last digit lands after 600 ms.
+              style={{ animationDelay: `${index * 140}ms` }}
               className={
                 isHighlighted
-                  ? 'grid size-22 place-items-center rounded-full bg-brand-600 font-display text-[3.75rem] text-on-brand sm:size-32 sm:text-[5.5rem]'
-                  : 'grid size-22 place-items-center rounded-full bg-surface-2 font-display text-[3.75rem] text-muted-fg sm:size-32 sm:text-[5.5rem]'
+                  ? 'grid size-22 place-items-center rounded-full bg-brand-600 font-display text-[3.75rem] text-on-brand [--drop-overshoot:0.5rem] motion-safe:animate-drop-in sm:size-32 sm:text-[5.5rem]'
+                  : 'grid size-22 place-items-center rounded-full bg-surface-2 font-display text-[3.75rem] text-muted-fg motion-safe:animate-drop-in sm:size-32 sm:text-[5.5rem]'
               }
             >
               {digit}

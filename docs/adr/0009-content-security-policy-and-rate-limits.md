@@ -16,7 +16,7 @@ Demo login creates a database user per click, and booking runs the slot search a
 **Content Security Policy**, set for every response in `next.config.ts` from `shared/config/security-headers.ts`:
 
 - `default-src 'self'`. Scripts, styles, images, fonts, connections, workers and frames load from this site only.
-- `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'`. Inline scripts are allowed for the page data. WebAssembly is allowed for the Lottie player, which is served from this site. `'unsafe-eval'` is allowed only by the development server.
+- `script-src 'self' 'unsafe-inline'`. Inline scripts are allowed for the page data. WebAssembly was allowed for a Lottie player until ADR 0011 removed it. `'unsafe-eval'` is allowed only by the development server.
 - `style-src 'self' 'unsafe-inline'`, for the inline styles set by Motion, Base UI and the email previews.
 - `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`.
 - Alongside it: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off camera, microphone, geolocation, payment, USB and topics, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`, HSTS outside development, and no `X-Powered-By`.

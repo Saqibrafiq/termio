@@ -48,8 +48,5 @@ yarn-error.log*
 /docs/RUNBOOK.md
 /docs/progress.md
 
-# copied from node_modules by scripts/copy-dotlottie-wasm.js
-/public/vendor/
-
 # lighthouse ci reports
 /.lighthouseci/
