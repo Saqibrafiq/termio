@@ -8,6 +8,8 @@ import { buttonVariants } from '@/shared/ui/button';
 import { timeChipVariants } from '@/shared/ui/time-chip';
 import type { DoctorSearchResult } from '../lib/rank-doctors';
 import { getInsuranceLabel, getLanguageLabel } from '../lib/search-options';
+import { DoctorTimeLink } from './doctor-time-link';
+import { DOCTOR_TRANSITION_TYPES, DoctorTransition } from './doctor-transition';
 import { SpecialtyIcon } from './specialty-icon';
 
 /** Times shown on a card; the rest are behind "+N more". */
@@ -45,24 +47,24 @@ function NextFreeDay({ doctor }: { doctor: DoctorSearchResult }) {
           const time = formatTime(slot.start, doctor.timeZone);
           return (
             <li key={slot.start.toString()}>
-              <Link
+              <DoctorTimeLink
                 href={getDoctorProfileHref(doctor.slug, { slot: slot.start.toString() })}
                 aria-label={`${time} on ${longDate} with ${doctor.displayName}`}
                 className={cn(timeChipVariants({ size: 'sm' }), 'w-full min-w-0 px-2')}
               >
                 {time}
-              </Link>
+              </DoctorTimeLink>
             </li>
           );
         })}
         {hiddenCount > 0 && (
           <li className="justify-self-end whitespace-nowrap">
-            <Link
+            <DoctorTimeLink
               href={getDoctorProfileHref(doctor.slug, { date: day.date })}
               className="rounded-sm text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
               +{hiddenCount} more<span className="sr-only"> times on {longDate}</span>
-            </Link>
+            </DoctorTimeLink>
           </li>
         )}
       </ul>
@@ -72,6 +74,8 @@ function NextFreeDay({ doctor }: { doctor: DoctorSearchResult }) {
 
 /** Search result: who, where, which languages and insurance, and the next free times. */
 export function DoctorCard({ doctor }: { doctor: DoctorSearchResult }) {
+  // Loaded ahead in full (profiles are prerendered): the name has to be there when the page
+  // changes, or DoctorTransition has nothing to move the card's name to.
   const profileHref = getDoctorProfileHref(doctor.slug);
   return (
     <article
@@ -82,16 +86,22 @@ export function DoctorCard({ doctor }: { doctor: DoctorSearchResult }) {
       )}
     >
       <header className="flex items-start gap-4">
-        <Avatar name={doctor.displayName} />
+        <DoctorTransition part="avatar" slug={doctor.slug}>
+          <Avatar name={doctor.displayName} />
+        </DoctorTransition>
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <h3 className="font-display text-xl leading-tight text-fg">
-            <Link
-              href={profileHref}
-              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-            >
-              {doctor.displayName}
-            </Link>
-          </h3>
+          <DoctorTransition part="name" slug={doctor.slug}>
+            <h3 className="w-fit font-display text-xl leading-tight text-fg">
+              <Link
+                href={profileHref}
+                prefetch
+                transitionTypes={DOCTOR_TRANSITION_TYPES}
+                className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                {doctor.displayName}
+              </Link>
+            </h3>
+          </DoctorTransition>
           <p className="text-sm text-brand-700">{doctor.specialty.name}</p>
         </div>
         <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-50 text-brand-700">
@@ -134,6 +144,8 @@ export function DoctorCard({ doctor }: { doctor: DoctorSearchResult }) {
 
       <Link
         href={profileHref}
+        prefetch
+        transitionTypes={DOCTOR_TRANSITION_TYPES}
         className={cn(buttonVariants({ variant: 'secondary', size: 'md' }), 'mt-auto w-full')}
       >
         <CalendarDays aria-hidden strokeWidth={1.75} />

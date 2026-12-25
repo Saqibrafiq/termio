@@ -242,6 +242,43 @@
   }
 }
 
+/*
+ * Search card → doctor profile: the avatar and name move and grow into the hero (see
+ * doctor-transition.tsx). The rest of the page switches at once, and stays clickable.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.doctor-morph),
+::view-transition-old(.doctor-morph),
+::view-transition-new(.doctor-morph) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-in-out);
+}
+
+/* The initials change font on the way, so only the new avatar shows; it is opaque. */
+::view-transition-old(.doctor-morph-avatar) {
+  display: none;
+}
+::view-transition-new(.doctor-morph-avatar) {
+  animation: none;
+}
+
+/* The rule for `*` above does not reach these pseudo-elements. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* The deep green hero (login, app header): a warm glow top right over the brand gradient. */
 @utility bg-hero {
   background-color: var(--hero-to);
