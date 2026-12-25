@@ -6,6 +6,7 @@ import { Card, CardTitle } from '@/shared/ui/card';
 import { Skeleton } from '@/shared/ui/skeleton';
 import type { DoctorProfile } from '../api/queries';
 import { getLanguageLabel } from '../lib/search-options';
+import { DoctorTransition } from './doctor-transition';
 
 /** Translucent tag on the green hero, as in the profile design. */
 export function HeroTag({ children, className }: { children: ReactNode; className?: string }) {
@@ -53,13 +54,19 @@ export function DoctorProfileHero({
   return (
     <div className="grid gap-6">
       <div className="flex items-center gap-4 sm:gap-6">
-        <Avatar
-          name={doctor.displayName}
-          size="lg"
-          className="size-14 text-2xl sm:size-21 sm:text-4xl"
-        />
+        <DoctorTransition part="avatar" slug={doctor.slug}>
+          <Avatar
+            name={doctor.displayName}
+            size="lg"
+            className="size-14 text-2xl sm:size-21 sm:text-4xl"
+          />
+        </DoctorTransition>
         <div className="grid gap-1">
-          <h1 className="sm:text-5xl text-3xl leading-tight text-on-hero">{doctor.displayName}</h1>
+          <DoctorTransition part="name" slug={doctor.slug}>
+            <h1 className="sm:text-5xl w-fit text-3xl leading-tight text-on-hero">
+              {doctor.displayName}
+            </h1>
+          </DoctorTransition>
           <p className="text-on-hero/85 sm:text-lg">
             {doctor.specialty.name} · {doctor.city}
           </p>
