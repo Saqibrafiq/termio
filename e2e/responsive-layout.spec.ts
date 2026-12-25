@@ -32,27 +32,35 @@ async function signIn(page: Page, role: Role) {
   });
 }
 
+/**
+ * Waits until the streamed content has replaced its skeletons and the fonts are in. Not
+ * "networkidle": on a repeat visit Chromium can leave a finished profile prefetch marked as open.
+ */
+async function waitForFinalLayout(page: Page) {
+  await expect(page.locator('[data-slot="skeleton"]:visible')).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}
+
 async function measureSidewaysOverflow(page: Page) {
   return page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
 }
 
-test('no screen scrolls sideways at any width', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'Resizes the viewport itself.');
-  test.setTimeout(180_000);
+// One test per screen, so they run in parallel and a failure names its screen.
+for (const { path, role } of SCREENS) {
+  test(`${path} does not scroll sideways at any width`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'Resizes the viewport itself.');
+    test.setTimeout(60_000);
 
-  let signedInAs: Role | undefined;
-  for (const screen of SCREENS) {
-    if (screen.role && screen.role !== signedInAs) {
-      await signIn(page, screen.role);
-      signedInAs = screen.role;
-    }
+    if (role) await signIn(page, role);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(screen.path);
-      await page.waitForLoadState('networkidle');
-      expect.soft(await measureSidewaysOverflow(page), `${screen.path} at ${width}px`).toBe(0);
+      await page.goto(path);
+      await waitForFinalLayout(page);
+      expect.soft(await measureSidewaysOverflow(page), `${path} at ${width}px`).toBe(0);
     }
-  }
-});
+  });
+}
