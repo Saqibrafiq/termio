@@ -9,6 +9,7 @@ import {
   isActiveItem,
   type NavigationHref,
 } from '../../_components/navigation';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 const ICONS: Partial<Record<NavigationHref, LucideIcon>> = {
   '/doctor': Sun,
@@ -44,6 +45,7 @@ export function DoctorSidebarNavigation({ todayCount }: { todayCount: number | n
                   className={cn('size-5', isActive ? 'text-brand-700' : 'text-on-hero/85')}
                 />
                 <span className="flex-1">{item.label}</span>
+                <SpokenSpace />
                 {item.href === '/doctor' && todayCount !== null && todayCount > 0 && (
                   <span
                     className={cn(

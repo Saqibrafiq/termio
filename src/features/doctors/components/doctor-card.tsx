@@ -11,6 +11,7 @@ import { getInsuranceLabel, getLanguageLabel } from '../lib/search-options';
 import { DoctorTimeLink } from './doctor-time-link';
 import { DOCTOR_TRANSITION_TYPES, DoctorTransition } from './doctor-transition';
 import { SpecialtyIcon } from './specialty-icon';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 /** Times shown on a card; the rest are behind "+N more". */
 const VISIBLE_TIMES = 3;
@@ -36,6 +37,7 @@ function NextFreeDay({ doctor }: { doctor: DoctorSearchResult }) {
       <p className="flex items-center gap-2 text-sm">
         <span aria-hidden className="size-2 rounded-full bg-accent-400" />
         <span className="text-accent-700">Next free</span>
+        <SpokenSpace />
         <span className="ml-auto font-medium text-fg">
           <span aria-hidden>{formatShortDate(day.date)}</span>
           <span className="sr-only">{longDate}</span>

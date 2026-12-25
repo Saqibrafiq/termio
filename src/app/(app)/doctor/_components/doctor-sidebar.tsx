@@ -10,6 +10,7 @@ import { Logo } from '@/shared/ui/logo';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { DoctorSidebarNavigation } from './doctor-sidebar-navigation';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 async function SidebarNavigation() {
   const user = await getSessionUser();
@@ -53,6 +54,7 @@ export function DoctorSidebar() {
       <div className="flex items-start justify-between gap-2 pt-2 pl-2">
         <Link href="/doctor" className="grid gap-1 rounded-sm focus-visible:outline-on-hero">
           <Logo variant="on-hero" />
+          <SpokenSpace />
           <span className="pl-12 text-sm text-on-hero/85">Doctor portal</span>
         </Link>
         <ThemeToggle variant="on-hero" />

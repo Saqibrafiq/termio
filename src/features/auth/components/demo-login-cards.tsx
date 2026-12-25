@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { Alert } from '@/shared/ui/alert';
 import { Avatar } from '@/shared/ui/avatar';
 import { continueAsDoctorAction, continueAsPatientAction } from '../api/actions';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 type RoleCardProps = {
   title: string;
@@ -63,10 +64,12 @@ function RoleCard({
         </span>
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="font-display text-xl leading-tight text-fg sm:text-2xl">{title}</span>
+          <SpokenSpace />
           <span className="flex items-center gap-2 font-medium text-brand-700">
             <Avatar name={personName} className="size-6 text-xs max-sm:hidden" />
             {personName}
           </span>
+          <SpokenSpace />
           <span className="text-sm text-muted-fg">{description}</span>
         </span>
         <span

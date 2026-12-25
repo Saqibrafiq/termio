@@ -6,6 +6,7 @@ import type { ScheduleDay } from '../lib/schedule-types';
 import { AppointmentButton } from './appointment-button';
 import { HIDDEN_STATE_TEXT } from './describe-entry';
 import { NowMarker } from './now-marker';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 const ROW_CLASSES: Record<string, string> = {
   done: 'text-muted-fg',
@@ -79,8 +80,10 @@ export function AgendaList({
                 >
                   {entry.time}
                 </span>
+                <SpokenSpace />
                 <span className="grid min-w-0 flex-1">
                   <span className="truncate text-lg">{entry.patientName}</span>
+                  <SpokenSpace />
                   {entry.reason && (
                     <span
                       className={cn(
@@ -97,9 +100,12 @@ export function AgendaList({
                   <Check aria-hidden strokeWidth={1.75} className="size-5 shrink-0" />
                 )}
                 {entry.state === 'next' && (
-                  <span className="shrink-0 rounded-full bg-accent-400 px-3 py-1 text-sm font-medium text-on-accent">
-                    Next
-                  </span>
+                  <>
+                    <SpokenSpace />
+                    <span className="shrink-0 rounded-full bg-accent-400 px-3 py-1 text-sm font-medium text-on-accent">
+                      Next
+                    </span>
+                  </>
                 )}
                 {entry.state === 'upcoming' && (
                   <ChevronRight

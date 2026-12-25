@@ -11,6 +11,7 @@ import {
   HATCHED_CLASSES,
 } from './entry-styles';
 import { NowMarker } from './now-marker';
+import { SpokenSpace } from '@/shared/ui/spoken-space';
 
 /**
  * Today's schedule on an hour grid (tablet and up): appointments at their times, breaks and
@@ -88,7 +89,9 @@ export function DayTimeline({
               )}
             >
               <span className="tabular-nums">{entry.time}</span>
+              <SpokenSpace />
               <span className="truncate font-medium">{entry.patientName}</span>
+              <SpokenSpace />
               {entry.reason && (
                 <span
                   className={cn(
@@ -105,9 +108,12 @@ export function DayTimeline({
                   <Check aria-hidden strokeWidth={1.75} className="size-4" />
                 )}
                 {entry.state === 'next' && (
-                  <span className="rounded-full bg-accent-400 px-2 py-0.5 text-xs font-medium text-on-accent">
-                    Next
-                  </span>
+                  <>
+                    <SpokenSpace />
+                    <span className="rounded-full bg-accent-400 px-2 py-0.5 text-xs font-medium text-on-accent">
+                      Next
+                    </span>
+                  </>
                 )}
               </span>
             </AppointmentButton>

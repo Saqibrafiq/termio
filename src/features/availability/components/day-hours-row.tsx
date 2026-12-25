@@ -93,7 +93,12 @@ export function DayHoursRow({
                 {day.ranges.map((range, index) => (
                   <span key={index} className="whitespace-nowrap">
                     {range.start}–{range.end}
-                    {index < day.ranges.length - 1 && <span aria-hidden> ·</span>}
+                    {index < day.ranges.length - 1 && (
+                      <>
+                        <span aria-hidden> ·</span>
+                        <span className="sr-only">, </span>
+                      </>
+                    )}
                   </span>
                 ))}
               </span>
