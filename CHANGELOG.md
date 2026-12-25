@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-25
+
+A complete rewrite of the 2021 project, live at <https://termio-health.vercel.app>.
+
 ### Added
 
 - Next.js 16 app with strict TypeScript, Tailwind CSS 4 and the React Compiler.
@@ -18,7 +22,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Light and dark themes that follow the system or a remembered choice, with no flash on load, and a theme toggle.
 - Skip link, a designed 404 page and error pages with a retry button and an error reference.
 - Motion foundation: motion tokens shared by CSS and Motion, reduced-motion support, and a selected-pill that slides between tabs and between segmented-control options.
-- Lottie wrapper that loads the player only when an animation is shown, serves its renderer from the app itself, pauses off-screen and shows a still frame under reduced motion.
 - Lighthouse CI on the landing page with budgets (performance 95+, accessibility 100, LCP, CLS, TBT).
 - Postgres database (Docker Compose for local development) with Drizzle schema and migrations for doctors, specialties, weekly availability, time off, appointments and a demo email outbox.
 - Double-booking is blocked by the database: exclusion constraints reject overlapping booked appointments for the same doctor or the same patient.
@@ -26,14 +29,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - Integration tests against a real Postgres, run in CI, including two simultaneous bookings of the same slot.
 - Architecture decision records 0003 (exclusion constraint) and 0004 (UTC ranges and Temporal).
 - Demo login without passwords: "Continue as patient" creates your own fictional patient, "Continue as doctor" opens the shared demo doctor, Dr. Lena Hoffmann.
-- Sign out, a demo notice on every app page that can be dismissed, and role checks that send each role to its own pages.
+- Sign out, and role checks that send each role to its own pages.
 - Architecture decision record 0007 (demo authentication).
 - Slot engine: free, bookable times from each doctor's weekly hours, time off and bookings, correct across daylight-saving changes, with the booking rules (2-hour lead time, 60-day horizon, 24-hour change window, 3 upcoming appointments) in one place.
 - App header on a green hero: main navigation that follows the signed-in role, theme toggle and an account menu with sign out; on phones, a bottom tab bar and an account sheet.
 - Menu component with a Storybook story.
 - Doctor search: every doctor with their next free day and first times, specialty chips, sort by next available or family name, "Load more", a loading skeleton, an empty state that offers to remove filters, and a result count for screen readers. The search lives in the URL, so it can be shared and the back button restores it.
 - Search filters: a hero search bar (what, where, when), filter menus for language, insurance, city and date, an "Available this week" switch and Reset; on phones, one filters sheet that applies all choices together.
-- Search hero: how many appointments are free this week (or next week, once this one is fully booked), the three soonest free appointments, and the booking promises. Result cards fade in one after another on the first load, and app pages end with a footer linking to the code.
+- Search hero: how many appointments are free this week (or next week, once this one is fully booked), the three soonest free appointments, and the booking promises. Result cards fade in one after another on the first load, and visitors who are not signed in see a footer linking to the code.
 - Doctor profile: the doctor’s details, about, practice with a drawn map and directions, languages, insurance and opening hours (with "Open now"), and a booking card with the week strip and time chips. Booked times show as taken, the choice lives in the URL (search-card times open it preselected). "Back to results" returns to the last search with its filters.
 - Booking on the server: a patient can book a free time; the server checks the time is one the doctor offers, the 2-hour lead time, the 60-day horizon and the limit of 3 upcoming appointments. When someone else got the time first, the answer comes with the next 3 free times. Architecture decision record 0005 (Server Actions with typed results).
 - Booking screens: "Continue" on a doctor profile opens "Confirm your appointment" as a dialog (a bottom sheet on phones); a direct link or refresh shows it as a page. The form has an optional reason (140 characters, no health information) and the cancellation policy, with an error summary that takes focus. When the time was just taken, "Pick another time" offers the 3 closest free times in one click and keeps what you entered. Success shows "You’re booked." with the date, time, doctor, address and the free-cancellation deadline.
@@ -60,7 +63,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Small one-time animations: the check mark when a booking is confirmed, the calendar when there are no upcoming appointments, and the digits on the 404 page. They stay still with reduced motion.
 - Accessibility notes in `docs/accessibility.md`: what was tested and how, and the known limits. Booking and cancelling as a patient, and adding and removing time off as a doctor, now have end-to-end tests that use only the keyboard.
 - Automatic releases to Vercel: once CI has passed on `main`, the new version is built, tested on its own address, and only then goes live. If the live site fails the same test, the previous version comes back. Pull requests get a preview with their own copy of the database. Setup guide in `docs/deployment.md`, architecture decision record 0012.
-- Privacy page: what the demo stores, why, for how long, and which companies run it. An Impressum with the operator's address, which comes from the deployment's settings, not from the public repository. Both are linked in the footer and on the login page.
+- Privacy page: what the demo stores, why, for how long, and which companies run it. An Impressum with the operator's address, which comes from the deployment's settings, not from the public repository. Both are linked in the footer and on the login page, and the privacy page also in the account menu.
+- Case study in `docs/case-study.md`, linked on the landing page and in the footer, and a new README with screenshots, an animation of two people booking the same time, and a before/after table.
 
 ### Changed
 
@@ -75,9 +79,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Sign-in sessions no longer store the visitor's IP address and browser, which the login library saved by default. Addresses already stored are removed.
 - "Continue" on a doctor profile opens the booking dialog again after it was closed. Before, the second try changed the address but showed nothing.
-- Keyboard focus is no longer lost when the control in use disappears: dismissing the demo notice, resetting or clearing filters, loading the last doctors, removing hours or time off, saving or discarding availability, and cancelling as a doctor.
+- Keyboard focus is no longer lost when the control in use disappears: resetting or clearing filters, loading the last doctors, removing hours or time off, saving or discarding availability, and cancelling as a doctor.
 - On phones, the tab bar and the unsaved-changes bar no longer cover the focused control, and focused specialties scroll fully into view.
 - The time off calendar opens on the chosen day or today, so the arrow keys work at once. Screen readers hear unsaved changes, time off errors and how many doctors are shown.
+- Links in the phone account sheet are announced as links, not as buttons.
 - Selected days, times, tabs and switches stay recognizable in Windows high-contrast mode, and small text links are easier to tap.
 - The availability page no longer runs off the screen: weekly hours fit their card from 320px phones to wide screens, the two-column layout starts at 1280px, and the time off dates stack when there is no room for both.
 - On the narrowest phones the booking day strip shows one-letter weekdays instead of letting the names run together.
@@ -85,5 +90,4 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Removed
 
-- The Lottie player and its wrapper: it was a 490 KB download for small icons that CSS can animate (architecture decision record 0011). The Content Security Policy no longer allows WebAssembly.
 - The 2021 Create React App version. It remains available at tag `v1-2021`.
