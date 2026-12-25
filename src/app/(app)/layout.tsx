@@ -1,7 +1,7 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Suspense } from 'react';
 import { LazyToaster } from '@/shared/ui/lazy-toaster';
-import { AppFooter } from './_components/app-footer';
+import { AppFooter } from '../_components/app-footer';
 import { BottomTabBarView } from './_components/bottom-tab-bar';
 import { DemoBanner } from './_components/demo-banner';
 import { getNavigationItems } from './_components/navigation';

@@ -65,6 +65,23 @@ export const Focused: Story = {
   ),
 };
 
+/** On the green hero of the landing page. */
+export const OnHero: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-3 rounded-xl bg-hero p-8">
+      <Button variant="accent" size="xl">
+        Try as patient
+      </Button>
+      <Button variant="on-hero" size="xl">
+        Try as doctor
+      </Button>
+      <Button variant="accent" size="xl" isLoading>
+        Try as patient
+      </Button>
+    </div>
+  ),
+};
+
 export const Mobile: Story = {
   globals: { viewport: { value: 'mobile1' } },
   render: () => (

@@ -23,11 +23,17 @@ export const buttonVariants = cva(
           'text-brand-700 hover:bg-brand-50 active:bg-brand-100 disabled:bg-transparent disabled:text-brand-700/60',
         danger:
           'bg-danger text-on-danger hover:bg-danger-600 active:bg-danger-700 disabled:bg-danger/45',
+        /** The two actions on the green hero, with a light focus ring. */
+        accent:
+          'bg-accent-400 text-on-accent hover:bg-accent-400/90 focus-visible:outline-on-hero disabled:bg-accent-400/60',
+        'on-hero':
+          'border-2 border-on-hero/40 text-on-hero hover:bg-on-hero/10 focus-visible:outline-on-hero disabled:text-on-hero/60',
       },
       size: {
         sm: 'h-8 rounded-sm px-3 text-sm',
         md: 'h-10 rounded-md px-4 text-sm',
         lg: 'h-12 rounded-md px-5 text-base',
+        xl: 'h-14 rounded-md px-8 text-base [&_svg]:size-5',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },

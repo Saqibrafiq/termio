@@ -140,6 +140,8 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
   --text-4xl: 3rem;
+  /* The landing page headline on larger screens (design), nowhere else. */
+  --text-display: 5.5rem;
   --text-5xl: initial;
   --text-6xl: initial;
   --text-7xl: initial;
